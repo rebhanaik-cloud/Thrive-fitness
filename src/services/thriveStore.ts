@@ -156,7 +156,7 @@ export async function loadCloudState(
       firstName: String(p.firstName || base.profile.firstName),
       email: String(p.email || base.profile.email),
       photoUrl: String(p.photoUrl || base.profile.photoUrl),
-      age: typeof p.age === 'number' ? p.age : base.profile.age,
+      age: typeof p.age === 'number' ? p.age : undefined,
       experience: (p.experience as UserProfile['experience']) || base.profile.experience,
       preferredActivities: Array.isArray(p.preferredActivities)
         ? safePreferredActivities(p.preferredActivities as ActivityType[])
@@ -165,8 +165,8 @@ export async function loadCloudState(
       dietaryPreferences: Array.isArray(p.dietaryPreferences)
         ? strArray(p.dietaryPreferences as string[], 10, 60)
         : base.profile.dietaryPreferences,
-      heightCm: typeof p.heightCm === 'number' ? p.heightCm : base.profile.heightCm,
-      weightKg: typeof p.weightKg === 'number' ? p.weightKg : base.profile.weightKg,
+      heightCm: typeof p.heightCm === 'number' ? p.heightCm : undefined,
+      weightKg: typeof p.weightKg === 'number' ? p.weightKg : undefined,
       dailyCalorieGoal: Number(p.dailyCalorieGoal ?? base.profile.dailyCalorieGoal),
       dailyNutritionCalorieGoal: Number(
         p.dailyNutritionCalorieGoal ?? base.profile.dailyNutritionCalorieGoal,
@@ -370,10 +370,10 @@ export async function initializeCloudAccount(state: ThriveAppState): Promise<voi
       firstName: str(state.profile.firstName, 40) || 'Member',
       email: str(state.profile.email, 160),
       photoUrl: str(state.profile.photoUrl, 500),
-      age: state.profile.age ? clamp(state.profile.age, 10, 120) : 28,
+      age: state.profile.age ? clamp(state.profile.age, 10, 120) : null,
       experience: state.profile.experience,
-      heightCm: state.profile.heightCm ? clamp(state.profile.heightCm, 80, 260) : 165,
-      weightKg: state.profile.weightKg ? clamp(state.profile.weightKg, 25, 300) : 60,
+      heightCm: state.profile.heightCm ? clamp(state.profile.heightCm, 80, 260) : null,
+      weightKg: state.profile.weightKg ? clamp(state.profile.weightKg, 25, 300) : null,
       preferredActivities: safePreferredActivities(state.profile.preferredActivities),
       goals: strArray(state.profile.goals, 10, 80),
       dietaryPreferences: strArray(state.profile.dietaryPreferences, 10, 60),
@@ -457,10 +457,10 @@ export async function syncProfile(uid: string, profile: UserProfile): Promise<vo
       displayName: str(profile.displayName, 80),
       firstName: str(profile.firstName, 40),
       photoUrl: str(profile.photoUrl, 500),
-      age: profile.age ? clamp(profile.age, 10, 120) : 28,
+      age: profile.age ? clamp(profile.age, 10, 120) : null,
       experience: profile.experience,
-      heightCm: profile.heightCm ? clamp(profile.heightCm, 80, 260) : 165,
-      weightKg: profile.weightKg ? clamp(profile.weightKg, 25, 300) : 60,
+      heightCm: profile.heightCm ? clamp(profile.heightCm, 80, 260) : null,
+      weightKg: profile.weightKg ? clamp(profile.weightKg, 25, 300) : null,
       preferredActivities: safePreferredActivities(profile.preferredActivities),
       goals: strArray(profile.goals, 10, 80),
       dietaryPreferences: strArray(profile.dietaryPreferences, 10, 60),
