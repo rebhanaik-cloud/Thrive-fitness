@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { onAuthStateChanged, signInWithRedirect, signOut, User } from 'firebase/auth';
+import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { MotionConfig } from 'framer-motion';
 import { auth, googleProvider, testConnection } from './lib/firebase';
 import {
@@ -121,8 +121,8 @@ function ThriveShell() {
 
   const handleSignIn = useCallback(async () => {
     try {
-      // Redirect avoids popup blockers and is more reliable on local development.
-      await signInWithRedirect(auth, googleProvider);
+      // Popup sign-in avoids redirect sessionStorage state loss in partitioned browsers.
+      await signInWithPopup(auth, googleProvider);
     } catch (err) {
       const authError = err as { code?: string; message?: string };
       const code = authError?.code || 'unknown';
@@ -131,9 +131,11 @@ function ThriveShell() {
       const messages: Record<string, string> = {
         'auth/unauthorized-domain': 'localhost is not authorized in Firebase. Add localhost under Authentication → Settings → Authorized domains.',
         'auth/operation-not-allowed': 'Google sign-in is disabled. Enable Google under Firebase Authentication → Sign-in method.',
+        'auth/popup-blocked': 'Your browser blocked the Google sign-in popup. Allow popups for localhost and try again.',
+        'auth/popup-closed-by-user': 'The Google sign-in window was closed before sign-in finished. Try again.',
+        'auth/cancelled-popup-request': 'A Google sign-in request is already open. Finish it or try again.',
         'auth/network-request-failed': 'Could not reach Firebase. Check your internet connection and retry.',
         'auth/invalid-api-key': 'Firebase rejected the API key in firebase-applet-config.json.',
-        'auth/unauthorized-continue-uri': 'Firebase rejected the redirect domain. Check Authorized domains in Firebase Authentication.',
       };
       showNotice(messages[code] || `Google sign-in failed (${code}). Check the browser console for details.`);
     }
