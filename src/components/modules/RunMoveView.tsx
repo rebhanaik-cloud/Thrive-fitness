@@ -1,0 +1,471 @@
+import React, { useEffect, useRef, useState } from 'react';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+import {
+  Play,
+  Pause,
+  Square,
+  Navigation,
+  Trophy,
+  AlertCircle,
+  Footprints,
+  Bike,
+  Activity,
+} from 'lucide-react';
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  Tooltip,
+} from 'recharts';
+import {
+  ActivityDayPoint,
+  ActivityRecord,
+  ActivityType,
+} from '../../types/thrive';
+import { DEFAULT_DEMO_ROUTE, getTodayDateKey } from '../../data/seedData';
+
+interface RunMoveViewProps {
+  activities: ActivityRecord[];
+  activityDays: ActivityDayPoint[];
+  onSaveActivity: (record: ActivityRecord) => void;
+}
+
+function haversineKm(a: [number, number], b: [number, number]): number {
+  const R = 6371;
+  const dLat = ((b[0] - a[0]) * Math.PI) / 180;
+  const dLon = ((b[1] - a[1]) * Math.PI) / 180;
+  const lat1 = (a[0] * Math.PI) / 180;
+  const lat2 = (b[0] * Math.PI) / 180;
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+function formatDuration(sec: number): string {
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = Math.floor(sec % 60);
+  return h > 0
+    ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+    : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function formatPace(secPerKm: number): string {
+  if (!Number.isFinite(secPerKm) || secPerKm <= 0) return '--:--';
+  const m = Math.floor(secPerKm / 60);
+  const s = Math.floor(secPerKm % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+export const RunMoveView: React.FC<RunMoveViewProps> = ({
+  activities,
+  activityDays,
+  onSaveActivity,
+}) => {
+  const [activityType, setActivityType] = useState<ActivityType>('running');
+  const [trackingState, setTrackingState] = useState<'idle' | 'active' | 'paused'>('idle');
+  const [elapsedSec, setElapsedSec] = useState(0);
+  const [distanceKm, setDistanceKm] = useState(0);
+  const [route, setRoute] = useState<[number, number][]>(DEFAULT_DEMO_ROUTE);
+  const [gpsStatus, setGpsStatus] = useState<string>('Ready · OpenStreetMap GPS');
+  const [gpsError, setGpsError] = useState<string>('');
+  const [savedToast, setSavedToast] = useState<string>('');
+
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const polylineRef = useRef<L.Polyline | null>(null);
+  const markerRef = useRef<L.CircleMarker | null>(null);
+  const watchIdRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!mapContainerRef.current || mapRef.current) return;
+    const map = L.map(mapContainerRef.current, {
+      center: DEFAULT_DEMO_ROUTE[0],
+      zoom: 15,
+      zoomControl: true,
+    });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19,
+    }).addTo(map);
+
+    const poly = L.polyline(DEFAULT_DEMO_ROUTE, {
+      color: '#6B4EFF',
+      weight: 5,
+      opacity: 0.9,
+    }).addTo(map);
+
+    const startMarker = L.circleMarker(DEFAULT_DEMO_ROUTE[0], {
+      radius: 7,
+      color: '#FFFFFF',
+      weight: 3,
+      fillColor: '#18A558',
+      fillOpacity: 1,
+    }).addTo(map);
+
+    map.fitBounds(poly.getBounds(), { padding: [28, 28] });
+
+    mapRef.current = map;
+    polylineRef.current = poly;
+    markerRef.current = startMarker;
+
+    return () => {
+      if (watchIdRef.current !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchIdRef.current);
+      }
+      map.remove();
+      mapRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (polylineRef.current && route.length > 0) {
+      polylineRef.current.setLatLngs(route);
+      if (markerRef.current) {
+        markerRef.current.setLatLng(route[route.length - 1]);
+      }
+      if (mapRef.current && route.length > 1) {
+        mapRef.current.panTo(route[route.length - 1], { animate: true });
+      }
+    }
+  }, [route]);
+
+  useEffect(() => {
+    if (trackingState !== 'active') return;
+    const timer = window.setInterval(() => {
+      setElapsedSec((prev) => prev + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [trackingState]);
+
+  const startTracking = (useDemoSimulation = false) => {
+    setGpsError('');
+    setSavedToast('');
+    if (trackingState === 'idle') {
+      setElapsedSec(0);
+      setDistanceKm(0);
+      setRoute(useDemoSimulation ? [DEFAULT_DEMO_ROUTE[0]] : []);
+    }
+    setTrackingState('active');
+
+    if (useDemoSimulation || !navigator.geolocation) {
+      setGpsStatus('Simulated route preview active');
+      let stepIdx = 1;
+      const simTimer = window.setInterval(() => {
+        if (stepIdx >= DEFAULT_DEMO_ROUTE.length) {
+          clearInterval(simTimer);
+          return;
+        }
+        const nextPt = DEFAULT_DEMO_ROUTE[stepIdx];
+        setRoute((prev) => {
+          const prevPt = prev[prev.length - 1];
+          if (prevPt) {
+            setDistanceKm((d) => Number((d + haversineKm(prevPt, nextPt)).toFixed(2)));
+          }
+          return [...prev, nextPt];
+        });
+        stepIdx += 1;
+      }, 1500);
+      watchIdRef.current = simTimer as unknown as number;
+      return;
+    }
+
+    setGpsStatus('Live GPS watching…');
+    watchIdRef.current = navigator.geolocation.watchPosition(
+      (pos) => {
+        const nextPt: [number, number] = [pos.coords.latitude, pos.coords.longitude];
+        setRoute((prev) => {
+          const last = prev[prev.length - 1];
+          if (last) {
+            const delta = haversineKm(last, nextPt);
+            if (delta > 0.005) {
+              setDistanceKm((d) => Number((d + delta).toFixed(2)));
+            }
+          }
+          return [...prev, nextPt];
+        });
+      },
+      (err) => {
+        setGpsError(
+          err.code === 1
+            ? 'Location permission denied. You can preview with Simulated Route or allow location access.'
+            : 'GPS signal unavailable indoors. Try Simulated Route preview.',
+        );
+        setGpsStatus('GPS unavailable');
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 },
+    );
+  };
+
+  const pauseTracking = () => {
+    setTrackingState('paused');
+    if (watchIdRef.current !== null) {
+      if (navigator.geolocation && gpsStatus.includes('Live')) {
+        navigator.geolocation.clearWatch(watchIdRef.current);
+      } else {
+        clearInterval(watchIdRef.current);
+      }
+      watchIdRef.current = null;
+    }
+    setGpsStatus('Paused');
+  };
+
+  const endAndSaveWorkout = () => {
+    pauseTracking();
+    const finalDist = Math.max(0.1, distanceKm || 1.25);
+    const finalDur = Math.max(60, elapsedSec || 420);
+    const avgPace = Math.round(finalDur / finalDist);
+    const calFactor = activityType === 'running' ? 62 : activityType === 'cycling' ? 32 : 46;
+    const caloriesKcal = Math.round(finalDist * calFactor);
+    const steps = activityType === 'cycling' ? 0 : Math.round(finalDist * 1240);
+
+    const record: ActivityRecord = {
+      id: `act-${Date.now()}`,
+      type: activityType,
+      title: `${activityType.charAt(0).toUpperCase() + activityType.slice(1)} Session`,
+      dateKey: getTodayDateKey(),
+      durationSec: finalDur,
+      distanceKm: Number(finalDist.toFixed(2)),
+      avgPaceSecPerKm: avgPace,
+      caloriesKcal,
+      steps,
+      route: route.length ? route : DEFAULT_DEMO_ROUTE.slice(0, 4),
+    };
+    onSaveActivity(record);
+    setTrackingState('idle');
+    setGpsStatus('Session saved');
+    setSavedToast(`Saved ${record.distanceKm} km ${record.type} (${record.caloriesKcal} kcal).`);
+    window.setTimeout(() => setSavedToast(''), 4000);
+  };
+
+  const currentPaceSec = distanceKm > 0.02 ? elapsedSec / distanceKm : 0;
+  const estCalories = Math.round(
+    distanceKm * (activityType === 'running' ? 62 : activityType === 'cycling' ? 32 : 46),
+  );
+  const estSteps = activityType === 'cycling' ? 0 : Math.round(distanceKm * 1240);
+
+  return (
+    <div className="space-y-5 pb-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1E1638]">
+            Run & Move
+          </h1>
+          <p className="text-sm text-[#6E648C]">
+            Live GPS route tracking for running, walking, and cycling.
+          </p>
+        </div>
+
+        {/* Mode Segmented Toggle */}
+        <div className="flex items-center gap-1 p-1 bg-white rounded-full border border-[#EAE4FA]">
+          {(
+            [
+              { id: 'running', label: 'Running', Icon: Activity },
+              { id: 'walking', label: 'Walking', Icon: Footprints },
+              { id: 'cycling', label: 'Cycling', Icon: Bike },
+            ] as const
+          ).map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setActivityType(id)}
+              className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                activityType === id
+                  ? 'bg-[#6B4EFF] text-white'
+                  : 'text-[#5B507A] hover:bg-[#F3EEFF]'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Browser GPS Notice */}
+      <div className="flex items-start gap-2.5 px-4 py-2.5 rounded-2xl bg-white/80 border border-[#E6DDFB] text-xs text-[#5B507A]">
+        <Navigation className="w-4 h-4 text-[#6B4EFF] shrink-0 mt-0.5" />
+        <span>
+          {gpsStatus}. Note: browser-based GPS tracking may pause if the browser tab is suspended or closed.
+        </span>
+      </div>
+
+      {gpsError && (
+        <div className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#FEF3F2] border border-[#FECDCA] text-xs text-[#B42318]">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{gpsError}</span>
+        </div>
+      )}
+
+      {savedToast && (
+        <div className="px-4 py-2.5 rounded-2xl bg-[#E8F8EE] border border-[#BDE9CC] text-xs font-medium text-[#166534]">
+          {savedToast}
+        </div>
+      )}
+
+      {/* Map + Live Metrics Panel */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7 thrive-card rounded-[26px] overflow-hidden min-h-[340px] relative">
+          <div ref={mapContainerRef} className="w-full h-full min-h-[340px] z-0" />
+        </div>
+
+        <div className="lg:col-span-5 thrive-card rounded-[26px] p-5 flex flex-col justify-between gap-5">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-[#F8F5FF] p-4">
+              <p className="font-display text-2xl font-bold text-[#1E1638] tabular-nums">
+                {distanceKm.toFixed(2)} <span className="text-sm font-medium text-[#6E648C]">km</span>
+              </p>
+              <p className="text-xs text-[#6E648C] mt-0.5">Distance</p>
+            </div>
+            <div className="rounded-2xl bg-[#F8F5FF] p-4">
+              <p className="font-mono text-2xl font-bold text-[#1E1638] tabular-nums">
+                {formatDuration(elapsedSec)}
+              </p>
+              <p className="text-xs text-[#6E648C] mt-0.5">Duration</p>
+            </div>
+            <div className="rounded-2xl bg-[#F8F5FF] p-4">
+              <p className="font-mono text-2xl font-bold text-[#1E1638] tabular-nums">
+                {formatPace(currentPaceSec)} <span className="text-xs font-medium text-[#6E648C]">/km</span>
+              </p>
+              <p className="text-xs text-[#6E648C] mt-0.5">Avg Pace</p>
+            </div>
+            <div className="rounded-2xl bg-[#F8F5FF] p-4">
+              <p className="font-display text-2xl font-bold text-[#1E1638] tabular-nums">
+                {estCalories} <span className="text-sm font-medium text-[#6E648C]">kcal</span>
+              </p>
+              <p className="text-xs text-[#6E648C] mt-0.5">
+                Calories {estSteps > 0 ? `· ${estSteps.toLocaleString()} steps` : ''}
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            {trackingState === 'active' ? (
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={pauseTracking}
+                  className="inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#6B4EFF] text-white text-sm font-semibold hover:bg-[#5A3EE8] cursor-pointer"
+                >
+                  <Pause className="w-4 h-4" />
+                  Pause
+                </button>
+                <button
+                  type="button"
+                  onClick={endAndSaveWorkout}
+                  className="inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#24194A] text-white text-sm font-semibold hover:bg-[#352669] cursor-pointer"
+                >
+                  <Square className="w-4 h-4" />
+                  End & Save
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => startTracking(false)}
+                  className="inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#6B4EFF] text-white text-sm font-semibold hover:bg-[#5A3EE8] cursor-pointer"
+                >
+                  <Play className="w-4 h-4" />
+                  {trackingState === 'paused' ? 'Resume GPS' : 'Start GPS'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => startTracking(true)}
+                  className="inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#ECE7FF] text-[#4E31E0] text-xs font-semibold hover:bg-[#E1D8FF] cursor-pointer"
+                >
+                  Preview Route
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Weekly Stats + Personal Records */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-6 thrive-card rounded-[24px] p-5">
+          <h3 className="font-display text-base font-semibold text-[#1E1638] mb-3">
+            Weekly Distance (km)
+          </h3>
+          <div className="h-44 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={activityDays} margin={{ top: 6, right: 6, left: -18, bottom: 0 }}>
+                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: '#7C729B', fontSize: 12 }} />
+                <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #EAE4FA', fontSize: 12 }} />
+                <Bar dataKey="distanceKm" name="km" fill="#7C4DFF" radius={[8, 8, 6, 6]} barSize={24} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="lg:col-span-6 thrive-card rounded-[24px] p-5">
+          <h3 className="font-display text-base font-semibold text-[#1E1638] mb-3">
+            Personal Records
+          </h3>
+          <div className="space-y-2.5">
+            {[
+              { label: '5K', value: '32:10' },
+              { label: '10K', value: '1:05:23' },
+              { label: 'Half Marathon', value: '2:12:45' },
+            ].map((pr) => (
+              <div key={pr.label} className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#F8F5FF]">
+                <div className="flex items-center gap-2.5">
+                  <Trophy className="w-4 h-4 text-[#D97706]" />
+                  <span className="text-sm font-medium text-[#1E1638]">{pr.label}</span>
+                </div>
+                <span className="font-mono text-sm font-semibold text-[#4E31E0] tabular-nums">
+                  {pr.value}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Activity History */}
+      <div className="thrive-card rounded-[24px] p-5">
+        <h3 className="font-display text-base font-semibold text-[#1E1638] mb-3">
+          Recent Activity History
+        </h3>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs text-[#7C729B] border-b border-[#F0EBFA]">
+                <th className="py-2 pr-3 font-medium">Activity</th>
+                <th className="py-2 px-3 font-medium">Type</th>
+                <th className="py-2 px-3 font-medium text-right">Distance</th>
+                <th className="py-2 px-3 font-medium text-right">Time</th>
+                <th className="py-2 px-3 font-medium text-right">Avg Pace</th>
+                <th className="py-2 pl-3 font-medium text-right">Calories</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F5F1FD] tabular-nums">
+              {activities.map((a) => (
+                <tr key={a.id} className="hover:bg-[#FAF8FF]">
+                  <td className="py-2.5 pr-3 font-medium text-[#1E1638]">{a.title}</td>
+                  <td className="py-2.5 px-3 text-[#6E648C] capitalize">{a.type}</td>
+                  <td className="py-2.5 px-3 text-right font-medium text-[#1E1638]">
+                    {a.distanceKm.toFixed(2)} km
+                  </td>
+                  <td className="py-2.5 px-3 text-right font-mono text-[#524675]">
+                    {formatDuration(a.durationSec)}
+                  </td>
+                  <td className="py-2.5 px-3 text-right font-mono text-[#524675]">
+                    {formatPace(a.avgPaceSecPerKm)} /km
+                  </td>
+                  <td className="py-2.5 pl-3 text-right text-[#4E31E0] font-semibold">
+                    {a.caloriesKcal} kcal
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+};

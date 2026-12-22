@@ -1,0 +1,257 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile and daily wellness goals owned by a single authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "firstName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "age": { "type": "number" },
+        "experience": { "type": "string", "enum": ["beginner", "intermediate", "advanced"] },
+        "heightCm": { "type": "number" },
+        "weightKg": { "type": "number" },
+        "preferredActivities": { "type": "array", "description": "Up to 3 preferred activity types." },
+        "goals": { "type": "array", "description": "Up to 10 wellness goals." },
+        "dietaryPreferences": { "type": "array", "description": "Up to 10 dietary preference tags." },
+        "dailyCalorieGoal": { "type": "number" },
+        "dailyNutritionCalorieGoal": { "type": "number" },
+        "dailyStepGoal": { "type": "number" },
+        "dailyActiveMinutesGoal": { "type": "number" },
+        "dailyWaterGoalLiters": { "type": "number" },
+        "dailyProteinGoalG": { "type": "number" },
+        "dailyCarbsGoalG": { "type": "number" },
+        "dailyFatGoalG": { "type": "number" },
+        "weeklySessionGoal": { "type": "number" },
+        "targetWeightKg": { "type": "number" },
+        "aiDataPermission": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "firstName", "email", "dailyCalorieGoal", "dailyStepGoal", "dailyWaterGoalLiters", "weeklySessionGoal", "createdAt", "updatedAt"]
+    },
+    "DailyLog": {
+      "title": "DailyLog",
+      "description": "Daily fitness KPI rollup metrics for a user on a specific date.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "caloriesKcal": { "type": "number" },
+        "caloriesDeltaPct": { "type": "number" },
+        "steps": { "type": "number" },
+        "stepsDeltaPct": { "type": "number" },
+        "activeMinutes": { "type": "number" },
+        "activeMinutesDeltaPct": { "type": "number" },
+        "waterLiters": { "type": "number" },
+        "waterDeltaPct": { "type": "number" },
+        "weeklySessionsDone": { "type": "number" },
+        "weeklyGoalPct": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dateKey", "caloriesKcal", "steps", "activeMinutes", "waterLiters", "createdAt", "updatedAt"]
+    },
+    "PlanItem": {
+      "title": "PlanItem",
+      "description": "Daily wellness plan task item.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": { "type": "string", "enum": ["cardio", "mobility", "nutrition", "recovery", "strength"] },
+        "scheduledTime": { "type": "string", "maxLength": 32 },
+        "durationOrTarget": { "type": "string", "maxLength": 48 },
+        "completed": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "category", "completed", "createdAt", "updatedAt"]
+    },
+    "ActivityRecord": {
+      "title": "ActivityRecord",
+      "description": "Completed running, walking, cycling, or studio workout session.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["running", "walking", "cycling"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "durationSec": { "type": "number" },
+        "distanceKm": { "type": "number" },
+        "avgPaceSecPerKm": { "type": "number" },
+        "caloriesKcal": { "type": "number" },
+        "steps": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "type", "title", "dateKey", "durationSec", "distanceKm", "caloriesKcal", "createdAt", "updatedAt"]
+    },
+    "CustomWorkout": {
+      "title": "CustomWorkout",
+      "description": "User-built Exercise Studio custom routine.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "exerciseIds": { "type": "array", "description": "Up to 20 exercise IDs." },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "exerciseIds", "dateKey", "createdAt", "updatedAt"]
+    },
+    "MealEntry": {
+      "title": "MealEntry",
+      "description": "Logged food diary entry with macro estimates.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "mealType": { "type": "string", "enum": ["breakfast", "lunch", "dinner", "snack"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "serving": { "type": "string", "maxLength": 64 },
+        "quantity": { "type": "number" },
+        "calories": { "type": "number" },
+        "proteinG": { "type": "number" },
+        "carbsG": { "type": "number" },
+        "fatG": { "type": "number" },
+        "timeLabel": { "type": "string", "maxLength": 24 },
+        "aiEstimated": { "type": "boolean" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "mealType", "name", "calories", "proteinG", "carbsG", "fatG", "dateKey", "createdAt", "updatedAt"]
+    },
+    "HabitRecord": {
+      "title": "HabitRecord",
+      "description": "Daily healthy habit tracker item.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "target": { "type": "string", "maxLength": 64 },
+        "streakDays": { "type": "number" },
+        "completedToday": { "type": "boolean" },
+        "category": { "type": "string", "enum": ["hydration", "sleep", "movement", "nutrition", "recovery", "custom"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "streakDays", "completedToday", "category", "createdAt", "updatedAt"]
+    },
+    "SleepLog": {
+      "title": "SleepLog",
+      "description": "Daily sleep recovery entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "hours": { "type": "number" },
+        "quality": { "type": "string", "enum": ["Great", "Good", "Fair", "Restless"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "dateKey", "label", "hours", "quality", "createdAt", "updatedAt"]
+    },
+    "WeightEntry": {
+      "title": "WeightEntry",
+      "description": "Logged body weight data point.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "weightKg": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "label", "dateKey", "weightKg", "createdAt", "updatedAt"]
+    },
+    "AiMessage": {
+      "title": "AiMessage",
+      "description": "User-owned THRIVE AI coach conversation turn.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 2400 },
+        "timeLabel": { "type": "string", "maxLength": 24 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "role", "content", "createdAt", "updatedAt"]
+    },
+    "ChallengeProgress": {
+      "title": "ChallengeProgress",
+      "description": "User challenge enrollment and progress state.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 240 },
+        "progress": { "type": "number" },
+        "target": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "joined": { "type": "boolean" },
+        "badgeLabel": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "progress", "target", "unit", "joined", "badgeLabel", "createdAt", "updatedAt"]
+    },
+    "CommunityPostRecord": {
+      "title": "CommunityPostRecord",
+      "description": "User-saved community activity post and like state.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorAvatar": { "type": "string", "maxLength": 500 },
+        "timeAgo": { "type": "string", "maxLength": 32 },
+        "caption": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "metricSummary": { "type": "string", "maxLength": 80 },
+        "likes": { "type": "number" },
+        "likedByMe": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "authorName", "caption", "likes", "likedByMe", "createdAt", "updatedAt"]
+    },
+    "NotificationState": {
+      "title": "NotificationState",
+      "description": "User notification record and read state.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "timeAgo": { "type": "string", "maxLength": 32 },
+        "read": { "type": "boolean" },
+        "category": { "type": "string", "enum": ["goal", "coach", "streak", "hydration"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "message", "read", "category", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "UserProfile" }, "description": "Owner-only profile and targets." },
+    "/users/{userId}/dailyLogs/{dateKey}": { "schema": { "$ref": "DailyLog" }, "description": "Owner-only daily KPI summary." },
+    "/users/{userId}/planItems/{itemId}": { "schema": { "$ref": "PlanItem" }, "description": "Owner-only daily plan tasks." },
+    "/users/{userId}/activities/{activityId}": { "schema": { "$ref": "ActivityRecord" }, "description": "Owner-only completed workouts & GPS routes." },
+    "/users/{userId}/customWorkouts/{workoutId}": { "schema": { "$ref": "CustomWorkout" }, "description": "Owner-only custom Exercise Studio routines." },
+    "/users/{userId}/meals/{mealId}": { "schema": { "$ref": "MealEntry" }, "description": "Owner-only food diary logs." },
+    "/users/{userId}/habits/{habitId}": { "schema": { "$ref": "HabitRecord" }, "description": "Owner-only healthy habits." },
+    "/users/{userId}/sleepLogs/{dateKey}": { "schema": { "$ref": "SleepLog" }, "description": "Owner-only sleep recovery logs." },
+    "/users/{userId}/weightEntries/{entryId}": { "schema": { "$ref": "WeightEntry" }, "description": "Owner-only weight trend logs." },
+    "/users/{userId}/aiMessages/{messageId}": { "schema": { "$ref": "AiMessage" }, "description": "Owner-only AI Coach chat history." },
+    "/users/{userId}/challenges/{challengeId}": { "schema": { "$ref": "ChallengeProgress" }, "description": "Owner-only challenge enrollment and progress." },
+    "/users/{userId}/communityPosts/{postId}": { "schema": { "$ref": "CommunityPostRecord" }, "description": "Owner-only community feed posts and likes." },
+    "/users/{userId}/notifications/{notificationId}": { "schema": { "$ref": "NotificationState" }, "description": "Owner-only notification read state." }
+  }
+}

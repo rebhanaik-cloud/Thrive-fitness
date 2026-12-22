@@ -1,0 +1,6 @@
+{
+  "name": "THRIVE 2.0",
+  "description": "AI-powered fitness and wellness platform for daily movement, guided workouts, nutrition, habits, and personal coaching.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

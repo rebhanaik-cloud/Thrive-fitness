@@ -1,0 +1,181 @@
+@import "tailwindcss";
+
+@theme {
+  /* Fonts */
+  --font-display: "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Core Brand Palette — White, Lavender, Pastel Purple & Pink */
+  --color-thrive-canvas: #f5f2ff;
+  --color-thrive-surface: #ffffff;
+  --color-thrive-sidebar: #fcfbff;
+  --color-thrive-border: #eae4fa;
+  --color-thrive-ink: #1e1638;
+  --color-thrive-ink-muted: #6e648c;
+  --color-thrive-ink-subtle: #968db3;
+
+  --color-thrive-violet: #6b4eff;
+  --color-thrive-violet-deep: #4e31e0;
+  --color-thrive-violet-soft: #ece7ff;
+  --color-thrive-plum: #24194a;
+  --color-thrive-lilac: #c4b0ff;
+  --color-thrive-pink: #f4a8d9;
+
+  /* Pastel KPI Card Surfaces */
+  --color-kpi-peach: #fff1e3;
+  --color-kpi-peach-accent: #f2741f;
+  --color-kpi-mint: #e8f8ee;
+  --color-kpi-mint-accent: #18a558;
+  --color-kpi-rose: #fceaf6;
+  --color-kpi-rose-accent: #d9469f;
+  --color-kpi-sky: #e6f2ff;
+  --color-kpi-sky-accent: #2589f5;
+
+  /* Shadows */
+  --shadow-thrive-card: 0 12px 34px -18px rgba(84, 52, 168, 0.22), 0 2px 6px -2px rgba(84, 52, 168, 0.05);
+  --shadow-thrive-plan: 0 20px 44px -22px rgba(107, 78, 255, 0.34);
+  --shadow-thrive-orb: 0 0 90px rgba(145, 102, 255, 0.42), 0 0 140px rgba(244, 143, 210, 0.28);
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(circle at 48% 24%, rgba(215, 194, 255, 0.45) 0%, rgba(248, 232, 250, 0.25) 34%, transparent 65%),
+    radial-gradient(circle at 92% 8%, rgba(252, 219, 239, 0.45) 0%, transparent 45%),
+    radial-gradient(circle at 8% 92%, rgba(223, 216, 255, 0.52) 0%, transparent 48%),
+    linear-gradient(135deg, #fbfaff 0%, #f4f0ff 52%, #f8f1ff 100%);
+  color: var(--color-thrive-ink);
+  min-height: 100vh;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft glass surfaces matching the reference visual direction */
+.thrive-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(235, 228, 252, 0.9);
+  box-shadow: var(--shadow-thrive-card);
+  backdrop-filter: blur(14px);
+}
+
+.thrive-plan-card {
+  background: linear-gradient(165deg, rgba(248, 245, 255, 0.95) 0%, rgba(234, 224, 255, 0.88) 62%, rgba(225, 210, 255, 0.92) 100%);
+  border: 1px solid rgba(219, 206, 255, 0.78);
+  box-shadow: var(--shadow-thrive-plan);
+}
+
+.thrive-kpi-peach {
+  background: linear-gradient(145deg, #fff5eb 0%, #ffebd8 100%);
+  border: 1px solid rgba(252, 220, 190, 0.7);
+}
+
+.thrive-kpi-mint {
+  background: linear-gradient(145deg, #eefbf3 0%, #dff5e7 100%);
+  border: 1px solid rgba(196, 237, 210, 0.7);
+}
+
+.thrive-kpi-rose {
+  background: linear-gradient(145deg, #fef0f9 0%, #f9e0f2 100%);
+  border: 1px solid rgba(245, 203, 231, 0.7);
+}
+
+.thrive-kpi-sky {
+  background: linear-gradient(145deg, #edf6ff 0%, #dceeff 100%);
+  border: 1px solid rgba(194, 224, 252, 0.7);
+}
+
+/* AI Orb compositor-only keyframes */
+@keyframes orb-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orb-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes orb-breathe {
+  0%, 100% {
+    transform: scale(0.985);
+    opacity: 0.88;
+  }
+  50% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+}
+
+@keyframes orb-halo-pulse {
+  0%, 100% {
+    transform: scale(0.96);
+    opacity: 0.62;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.86;
+  }
+}
+
+.orb-ring-spin {
+  animation: orb-spin-slow 16s linear infinite;
+}
+
+.orb-ring-spin-reverse {
+  animation: orb-spin-reverse 22s linear infinite;
+}
+
+.orb-breathe {
+  animation: orb-breathe 5.2s ease-in-out infinite;
+}
+
+.orb-halo-pulse {
+  animation: orb-halo-pulse 4.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb-ring-spin,
+  .orb-ring-spin-reverse,
+  .orb-breathe,
+  .orb-halo-pulse {
+    animation: none;
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 115, 224, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(107, 78, 255, 0.45);
+}
