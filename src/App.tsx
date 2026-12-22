@@ -49,6 +49,7 @@ import { AnalyticsView } from './components/modules/AnalyticsView';
 import { CommunityView } from './components/modules/CommunityView';
 import { ProfileView } from './components/modules/ProfileView';
 import { OnboardingView } from './components/modules/OnboardingView';
+import { PeriodTrackerView } from './components/modules/PeriodTrackerView';
 
 function ThriveShell() {
   const [activeModule, setActiveModule] = useState<NavModuleId>('dashboard');
@@ -490,6 +491,7 @@ function ThriveShell() {
           onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
           mobileOpen={mobileMenuOpen}
           onCloseMobile={() => setMobileMenuOpen(false)}
+          gender={state.profile.gender}
         />
 
         <div className="flex-1 flex flex-col min-w-0">
@@ -560,6 +562,10 @@ function ThriveShell() {
             {activeModule === 'academic-balance' && <AcademicBalanceView />}
 
             {activeModule === 'focus-study' && <FocusStudyView />}
+
+            {activeModule === 'period-tracker' && state.profile.gender === 'female' && (
+              <PeriodTrackerView profile={state.profile} />
+            )}
 
             {activeModule === 'ai-coach' && (
               <AiCoachView
