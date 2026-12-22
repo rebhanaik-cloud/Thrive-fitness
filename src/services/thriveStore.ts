@@ -227,7 +227,9 @@ export async function loadCloudState(
         avgPaceSecPerKm: Number(d.data().avgPaceSecPerKm ?? 0),
         caloriesKcal: Number(d.data().caloriesKcal ?? 0),
         steps: Number(d.data().steps ?? 0),
-        route: [],
+        route: Array.isArray(d.data().route)
+          ? (d.data().route as { lat: number; lng: number }[]).map((point) => [Number(point.lat), Number(point.lng)] as [number, number])
+          : [],
       }))
       .sort((a, b) => b.dateKey.localeCompare(a.dateKey));
 
@@ -578,6 +580,9 @@ export async function saveActivity(uid: string, activity: ActivityRecord): Promi
       avgPaceSecPerKm: clamp(Math.round(activity.avgPaceSecPerKm), 0, 7200),
       caloriesKcal: clamp(Math.round(activity.caloriesKcal), 0, 20000),
       steps: clamp(Math.round(activity.steps), 0, 200000),
+      route: activity.route.length > 0
+        ? activity.route.filter((_, index) => index % Math.max(1, Math.ceil(activity.route.length / 1500)) === 0).slice(0, 1500).map(([lat, lng]) => ({ lat, lng }))
+        : [],
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
