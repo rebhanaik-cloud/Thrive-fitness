@@ -180,6 +180,7 @@ export async function loadCloudState(
       weeklySessionGoal: Number(p.weeklySessionGoal ?? base.profile.weeklySessionGoal),
       targetWeightKg: Number(p.targetWeightKg ?? base.profile.targetWeightKg),
       aiDataPermission: typeof p.aiDataPermission === 'boolean' ? p.aiDataPermission : true,
+      onboardingCompleted: p.onboardingCompleted === true,
     };
 
     const metrics: DailyMetrics = dailySnap.exists()
@@ -196,7 +197,7 @@ export async function loadCloudState(
           weeklySessionsDone: Number(dailySnap.data().weeklySessionsDone ?? 0),
           weeklyGoalPct: Number(dailySnap.data().weeklyGoalPct ?? 0),
         }
-      : base.metrics;
+      : { dateKey: todayKey, caloriesKcal: 0, caloriesDeltaPct: 0, steps: 0, stepsDeltaPct: 0, activeMinutes: 0, activeMinutesDeltaPct: 0, waterLiters: 0, waterDeltaPct: 0, weeklySessionsDone: 0, weeklyGoalPct: 0 };
 
     const planItems: PlanItem[] = planSnap.docs
       .map((d) => ({
@@ -338,17 +339,17 @@ export async function loadCloudState(
       ...base,
       profile,
       metrics,
-      planItems: planItems.length ? planItems : base.planItems,
-      activities: activities.length ? activities : base.activities,
-      customWorkouts: customWorkouts.length ? customWorkouts : base.customWorkouts,
-      meals: meals.length ? meals : base.meals,
-      habits: habits.length ? habits : base.habits,
-      sleepLogs: sleepLogs.length ? sleepLogs : base.sleepLogs,
-      weightEntries: weightEntries.length ? weightEntries : base.weightEntries,
-      aiMessages: aiMessages.length ? aiMessages : base.aiMessages,
-      challenges: challenges.length ? challenges : base.challenges,
-      communityPosts: communityPosts.length ? communityPosts : base.communityPosts,
-      notifications: notifications.length ? notifications : base.notifications,
+      planItems,
+      activities,
+      customWorkouts,
+      meals,
+      habits,
+      sleepLogs,
+      weightEntries,
+      aiMessages,
+      challenges,
+      communityPosts,
+      notifications,
     };
   } catch (err) {
     handleFirestoreError(err, OperationType.GET, path);
@@ -383,6 +384,7 @@ export async function initializeCloudAccount(state: ThriveAppState): Promise<voi
       weeklySessionGoal: clamp(state.profile.weeklySessionGoal, 1, 21),
       targetWeightKg: clamp(state.profile.targetWeightKg, 25, 300),
       aiDataPermission: Boolean(state.profile.aiDataPermission),
+      onboardingCompleted: Boolean(state.profile.onboardingCompleted),
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -465,6 +467,7 @@ export async function syncProfile(uid: string, profile: UserProfile): Promise<vo
       weeklySessionGoal: clamp(profile.weeklySessionGoal, 1, 21),
       targetWeightKg: clamp(profile.targetWeightKg, 25, 300),
       aiDataPermission: Boolean(profile.aiDataPermission),
+      onboardingCompleted: Boolean(profile.onboardingCompleted),
       updatedAt: serverTimestamp(),
     });
   } catch (err) {
