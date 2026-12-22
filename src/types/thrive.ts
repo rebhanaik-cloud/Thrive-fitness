@@ -9,6 +9,7 @@ export type NavModuleId =
   | 'challenges'
   | 'analytics'
   | 'community'
+  | 'period-tracker'
   | 'profile';
 
 export type FitnessExperience = 'beginner' | 'intermediate' | 'advanced';
@@ -37,6 +38,7 @@ export interface UserProfile {
   email: string;
   photoUrl: string;
   age?: number;
+  gender?: 'male' | 'female';
   experience: FitnessExperience;
   goals: string[];
   preferredActivities: ActivityType[];
