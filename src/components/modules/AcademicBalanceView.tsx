@@ -17,13 +17,14 @@ export const AcademicBalanceView: React.FC = () => {
   const [stress, setStress] = useState(5);
   const [stressReason, setStressReason] = useState('Exams');
   const [stressNote, setStressNote] = useState('');
-  const [stressLogs, setStressLogs] = useState<{ level: number; reason: string; note: string; date: string }[]>([]);
+  const [stressLogs, setStressLogs] = useState<{ level: number; reason: string; note: string; date: string }[]>(() => { try { return JSON.parse(localStorage.getItem('thrive-stress-checkins-v1') || '[]') as { level: number; reason: string; note: string; date: string }[]; } catch { return []; } });
   const [title, setTitle] = useState('');
   const [course, setCourse] = useState('');
   const [due, setDue] = useState(today());
   const [kind, setKind] = useState<Task['kind']>('Assignment');
 
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(tasks)); }, [tasks]);
+  useEffect(() => { localStorage.setItem('thrive-stress-checkins-v1', JSON.stringify(stressLogs)); }, [stressLogs]);
   const pending = tasks.filter(t => !t.done).length;
   const completed = tasks.length - pending;
   const sorted = useMemo(() => [...tasks].sort((a,b) => a.due.localeCompare(b.due)), [tasks]);
