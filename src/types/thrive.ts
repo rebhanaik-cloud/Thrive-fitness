@@ -3,6 +3,8 @@ export type NavModuleId =
   | 'run-move'
   | 'exercise-studio'
   | 'nutrition'
+  | 'academic-balance'
+  | 'focus-study'
   | 'ai-coach'
   | 'challenges'
   | 'analytics'
