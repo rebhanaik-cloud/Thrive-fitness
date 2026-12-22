@@ -212,7 +212,11 @@ function ThriveShell() {
   const handleLogWeight = (weightKg: number) => {
     const todayKey = getTodayDateKey();
     const entry = { id: `w-${todayKey}`, label: 'Today', dateKey: todayKey, weightKg };
-    const nextProfile: UserProfile = { ...stateRef.current.profile, weightKg };
+    const nextProfile: UserProfile = {
+      ...stateRef.current.profile,
+      weightKg,
+      dailyNutritionCalorieGoal: Math.max(800, Math.min(8000, Math.round((weightKg * 30) / 50) * 50)),
+    };
     setState((prev) => {
       const others = prev.weightEntries.filter((w) => w.dateKey !== todayKey);
       return {
