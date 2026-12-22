@@ -57,10 +57,15 @@ service cloud.firestore {
         && (!('dailyFatGoalG' in data) || (data.dailyFatGoalG is number && data.dailyFatGoalG >= 10 && data.dailyFatGoalG <= 400))
         && data.weeklySessionGoal is number && data.weeklySessionGoal >= 1 && data.weeklySessionGoal <= 21
         && (!('targetWeightKg' in data) || (data.targetWeightKg is number && data.targetWeightKg >= 25 && data.targetWeightKg <= 300))
-        && (!('age' in data) || (data.age is number && data.age >= 10 && data.age <= 120))
-        && (!('heightCm' in data) || (data.heightCm is number && data.heightCm >= 80 && data.heightCm <= 260))
-        && (!('weightKg' in data) || (data.weightKg is number && data.weightKg >= 25 && data.weightKg <= 300))
+        && (!('age' in data) || data.age == null || (data.age is number && data.age >= 10 && data.age <= 120))
+        && (!('heightCm' in data) || data.heightCm == null || (data.heightCm is number && data.heightCm >= 80 && data.heightCm <= 260))
+        && (!('weightKg' in data) || data.weightKg == null || (data.weightKg is number && data.weightKg >= 25 && data.weightKg <= 300))
         && (!('aiDataPermission' in data) || data.aiDataPermission is bool)
+        && (!('onboardingCompleted' in data) || data.onboardingCompleted is bool)
+        && (!('collegeName' in data) || (data.collegeName is string && data.collegeName.size() <= 120))
+        && (!('courseYear' in data) || (data.courseYear is string && data.courseYear.size() <= 80))
+        && (!('studyHours' in data) || (data.studyHours is string && data.studyHours.size() <= 40))
+        && (!('stressors' in data) || (data.stressors is list && data.stressors.size() <= 10))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -226,7 +231,7 @@ service cloud.firestore {
           'dailyCalorieGoal', 'dailyNutritionCalorieGoal', 'dailyStepGoal',
           'dailyActiveMinutesGoal', 'dailyWaterGoalLiters', 'dailyProteinGoalG',
           'dailyCarbsGoalG', 'dailyFatGoalG', 'weeklySessionGoal', 'targetWeightKg',
-          'aiDataPermission', 'createdAt', 'updatedAt'
+          'aiDataPermission', 'onboardingCompleted', 'collegeName', 'courseYear', 'studyHours', 'stressors', 'createdAt', 'updatedAt'
         ])
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
@@ -242,7 +247,7 @@ service cloud.firestore {
           'dailyCalorieGoal', 'dailyNutritionCalorieGoal', 'dailyStepGoal',
           'dailyActiveMinutesGoal', 'dailyWaterGoalLiters', 'dailyProteinGoalG',
           'dailyCarbsGoalG', 'dailyFatGoalG', 'weeklySessionGoal', 'targetWeightKg',
-          'aiDataPermission', 'updatedAt'
+          'aiDataPermission', 'onboardingCompleted', 'collegeName', 'courseYear', 'studyHours', 'stressors', 'updatedAt'
         ]);
       allow delete: if isValidId(userId) && isVerifiedOwner(userId);
 
