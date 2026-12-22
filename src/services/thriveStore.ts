@@ -181,6 +181,10 @@ export async function loadCloudState(
       targetWeightKg: Number(p.targetWeightKg ?? base.profile.targetWeightKg),
       aiDataPermission: typeof p.aiDataPermission === 'boolean' ? p.aiDataPermission : true,
       onboardingCompleted: p.onboardingCompleted === true,
+      collegeName: String(p.collegeName || ''),
+      courseYear: String(p.courseYear || ''),
+      studyHours: String(p.studyHours || ''),
+      stressors: Array.isArray(p.stressors) ? strArray(p.stressors as string[], 10, 80) : [],
     };
 
     const metrics: DailyMetrics = dailySnap.exists()
@@ -385,6 +389,10 @@ export async function initializeCloudAccount(state: ThriveAppState): Promise<voi
       targetWeightKg: clamp(state.profile.targetWeightKg, 25, 300),
       aiDataPermission: Boolean(state.profile.aiDataPermission),
       onboardingCompleted: Boolean(state.profile.onboardingCompleted),
+      collegeName: str(state.profile.collegeName || '', 120),
+      courseYear: str(state.profile.courseYear || '', 80),
+      studyHours: str(state.profile.studyHours || '', 40),
+      stressors: strArray(state.profile.stressors, 10, 80),
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -468,6 +476,10 @@ export async function syncProfile(uid: string, profile: UserProfile): Promise<vo
       targetWeightKg: clamp(profile.targetWeightKg, 25, 300),
       aiDataPermission: Boolean(profile.aiDataPermission),
       onboardingCompleted: Boolean(profile.onboardingCompleted),
+      collegeName: str(profile.collegeName || '', 120),
+      courseYear: str(profile.courseYear || '', 80),
+      studyHours: str(profile.studyHours || '', 40),
+      stressors: strArray(profile.stressors, 10, 80),
       updatedAt: serverTimestamp(),
     });
   } catch (err) {
