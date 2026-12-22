@@ -41,6 +41,8 @@ import { DashboardView } from './components/dashboard/DashboardView';
 import { RunMoveView } from './components/modules/RunMoveView';
 import { ExerciseStudioView } from './components/modules/ExerciseStudioView';
 import { NutritionView } from './components/modules/NutritionView';
+import { AcademicBalanceView } from './components/modules/AcademicBalanceView';
+import { FocusStudyView } from './components/modules/FocusStudyView';
 import { AiCoachView } from './components/modules/AiCoachView';
 import { ChallengesView } from './components/modules/ChallengesView';
 import { AnalyticsView } from './components/modules/AnalyticsView';
@@ -516,6 +518,10 @@ function ThriveShell() {
                 onLogSleep={handleLogSleep}
               />
             )}
+
+            {activeModule === 'academic-balance' && <AcademicBalanceView />}
+
+            {activeModule === 'focus-study' && <FocusStudyView />}
 
             {activeModule === 'ai-coach' && (
               <AiCoachView
