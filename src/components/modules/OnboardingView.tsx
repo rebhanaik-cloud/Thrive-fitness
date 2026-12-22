@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { UserProfile } from '../../types/thrive';
 import { CheckCircle2, LogOut, Sparkles } from 'lucide-react';
 
@@ -19,11 +19,21 @@ const goalOptions = [
   'Build consistency',
 ];
 
+const estimateCaloriesFromWeight = (weightKg: number) =>
+  Math.max(800, Math.min(8000, Math.round((weightKg * 30) / 50) * 50));
+
 export const OnboardingView: React.FC<Props> = ({ profile, onComplete, onSignOut }) => {
   const [goals, setGoals] = useState<string[]>(profile.goals || []);
   const [weightKg, setWeightKg] = useState(profile.weightKg ? String(profile.weightKg) : '');
-  const [calorieGoal, setCalorieGoal] = useState(String(profile.dailyCalorieGoal || 2000));
+  const [gender, setGender] = useState<'male' | 'female' | ''>(profile.gender || '');
   const [saving, setSaving] = useState(false);
+  const estimatedCalories = useMemo(() => {
+    const weight = Number(weightKg);
+    return Number.isFinite(weight) && weight >= 25 && weight <= 300
+      ? estimateCaloriesFromWeight(weight)
+      : null;
+  }, [weightKg]);
+
   const toggleGoal = (goal: string) => {
     setGoals((current) =>
       current.includes(goal) ? current.filter((item) => item !== goal) : [...current, goal],
@@ -32,18 +42,17 @@ export const OnboardingView: React.FC<Props> = ({ profile, onComplete, onSignOut
 
   const finish = async () => {
     const weight = Number(weightKg);
-    const calories = Number(calorieGoal);
-    if (!Number.isFinite(weight) || weight < 25 || weight > 300) return;
-    if (!Number.isFinite(calories) || calories < 800 || calories > 8000 || goals.length === 0) return;
+    if (!Number.isFinite(weight) || weight < 25 || weight > 300 || !gender || goals.length === 0) return;
+    const calories = estimateCaloriesFromWeight(weight);
 
     setSaving(true);
     try {
-      // Update only onboarding answers; preserve all other existing account data.
+      // Preserve all existing profile and account data; only update onboarding answers.
       await onComplete({
         ...profile,
         weightKg: weight,
+        gender,
         goals,
-        dailyCalorieGoal: calories,
         dailyNutritionCalorieGoal: calories,
         onboardingCompleted: true,
       });
@@ -71,7 +80,7 @@ export const OnboardingView: React.FC<Props> = ({ profile, onComplete, onSignOut
         <p className="text-xs font-bold tracking-widest text-[#8065F5] uppercase">Quick setup</p>
         <h1 className="text-3xl font-bold text-[#21183D] mt-3">Let's personalize THRIVE.</h1>
         <p className="text-sm text-[#756B8D] mt-2 mb-7">
-          Just three things. You can update them any time in your profile.
+          Add a few details to personalize your wellness dashboard.
         </p>
 
         <div className="space-y-6">
@@ -90,6 +99,26 @@ export const OnboardingView: React.FC<Props> = ({ profile, onComplete, onSignOut
           </label>
 
           <div>
+            <p className="text-sm font-semibold text-[#51466F] mb-3">Gender</p>
+            <div className="grid grid-cols-2 gap-3">
+              {(['female', 'male'] as const).map((option) => (
+                <button
+                  type="button"
+                  key={option}
+                  onClick={() => setGender(option)}
+                  className={card + (gender === option ? selected : idle)}
+                >
+                  {gender === option ? '✓  ' : '＋  '}
+                  {option === 'female' ? 'Female' : 'Male'}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-[#8A819F]">
+              Female accounts will also have an optional Period Tracker section.
+            </p>
+          </div>
+
+          <div>
             <p className="text-sm font-semibold text-[#51466F] mb-3">Your wellness goals</p>
             <div className="grid sm:grid-cols-2 gap-3">
               {goalOptions.map((goal) => (
@@ -106,26 +135,19 @@ export const OnboardingView: React.FC<Props> = ({ profile, onComplete, onSignOut
             </div>
           </div>
 
-          <label className="block text-sm font-semibold text-[#51466F]">
-            Daily calorie goal (kcal)
-            <input
-              type="number"
-              min="800"
-              max="8000"
-              step="50"
-              value={calorieGoal}
-              onChange={(event) => setCalorieGoal(event.target.value)}
-              className="mt-2 w-full rounded-xl border border-[#E6DFF3] p-3 font-normal"
-              placeholder="e.g. 2000"
-            />
-            <span className="block mt-1 text-xs font-normal text-[#8A819F]">
-              This is a tracking target, not a medical or dietary prescription.
-            </span>
-          </label>
+          <div className="rounded-2xl border border-[#E9E3F5] bg-[#FAF8FF] p-4">
+            <p className="text-sm font-semibold text-[#51466F]">Estimated daily nutrition target</p>
+            <p className="text-2xl font-bold text-[#6B4EFF] mt-1">
+              {estimatedCalories ? estimatedCalories.toLocaleString() : '—'} <span className="text-sm font-medium">kcal/day</span>
+            </p>
+            <p className="text-xs text-[#8A819F] mt-1">
+              THRIVE uses a simple estimate of 30 kcal per kg of body weight. Weight alone cannot determine personal calorie needs, so treat this as a rough tracking reference—not a diet prescription.
+            </p>
+          </div>
         </div>
 
         <button
-          disabled={saving || !weightKg || Number(weightKg) < 25 || Number(weightKg) > 300 || goals.length === 0 || Number(calorieGoal) < 800 || Number(calorieGoal) > 8000}
+          disabled={saving || !weightKg || Number(weightKg) < 25 || Number(weightKg) > 300 || !gender || goals.length === 0}
           onClick={finish}
           className="mt-8 w-full px-6 py-3 rounded-full bg-[#6B4EFF] text-white text-sm font-semibold disabled:opacity-50"
         >
