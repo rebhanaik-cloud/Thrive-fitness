@@ -36,6 +36,7 @@ export const NAV_MODULES: NavModuleConfig[] = [
   { id: 'challenges', label: 'Challenges' },
   { id: 'analytics', label: 'Progress & Analytics' },
   { id: 'community', label: 'Community' },
+  { id: 'period-tracker', label: 'Period Tracker' },
   { id: 'profile', label: 'Profile & Settings' },
 ];
 
