@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  BookOpen, Coffee, Play, Pause, RotateCcw, Check, CheckCircle2,
+  Play, Pause, RotateCcw, Check, CheckCircle2,
   Clock3, CloudRain, Trees, Library, MoonStar, Maximize2, Minimize2,
   VolumeX, Target, NotebookPen, Sparkles, ArrowRight, X
 } from 'lucide-react';
@@ -106,7 +106,7 @@ export const FocusStudyView: React.FC = () => {
 
   const toggleStep = (step: string) => setChecklist((previous) => previous.filter((item) => item !== step));
 
-  const roomIcon = useMemo(() => room.icon, [room]);
+  const RoomIcon = room.icon;
 
   return (
     <div className="space-y-6 pb-10">
@@ -154,7 +154,7 @@ export const FocusStudyView: React.FC = () => {
         <div className="absolute -right-12 -top-16 h-64 w-64 rounded-full bg-white/15 blur-3xl" />
         <div className="relative">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 rounded-full border border-white/20 bg-black/10 px-3 py-1.5 text-xs font-semibold backdrop-blur-md"><roomIcon className="h-4 w-4" /> {room.name}</div>
+            <div className="flex items-center gap-2 rounded-full border border-white/20 bg-black/10 px-3 py-1.5 text-xs font-semibold backdrop-blur-md"><RoomIcon className="h-4 w-4" /> {room.name}</div>
             <button type="button" onClick={() => setFullScreen((value) => !value)} className="flex items-center gap-2 rounded-full border border-white/25 bg-black/10 px-3 py-2 text-xs font-semibold backdrop-blur-md transition hover:bg-white/15">{fullScreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}{fullScreen ? 'Exit focus view' : 'Focus view'}</button>
           </div>
 
