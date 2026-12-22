@@ -8,7 +8,6 @@ export type NavModuleId =
   | 'ai-coach'
   | 'challenges'
   | 'analytics'
-  | 'community'
   | 'period-tracker'
   | 'profile';
 
