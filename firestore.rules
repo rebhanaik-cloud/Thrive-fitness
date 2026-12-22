@@ -110,6 +110,7 @@ service cloud.firestore {
         && (!('avgPaceSecPerKm' in data) || (data.avgPaceSecPerKm is number && data.avgPaceSecPerKm >= 0 && data.avgPaceSecPerKm <= 7200))
         && data.caloriesKcal is number && data.caloriesKcal >= 0 && data.caloriesKcal <= 20000
         && (!('steps' in data) || (data.steps is number && data.steps >= 0 && data.steps <= 200000))
+        && (!('route' in data) || (data.route is list && data.route.size() <= 1500))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -320,7 +321,7 @@ service cloud.firestore {
           ])
           && incoming().keys().hasOnly([
             'ownerId', 'type', 'title', 'dateKey', 'durationSec', 'distanceKm',
-            'avgPaceSecPerKm', 'caloriesKcal', 'steps', 'createdAt', 'updatedAt'
+            'avgPaceSecPerKm', 'caloriesKcal', 'steps', 'route', 'createdAt', 'updatedAt'
           ])
           && hasValidParent(userId)
           && incoming().createdAt == request.time
