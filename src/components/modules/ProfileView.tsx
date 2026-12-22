@@ -11,6 +11,9 @@ interface ProfileViewProps {
   onResetDemo: () => void;
 }
 
+const estimateCaloriesFromWeight = (weightKg: number) =>
+  Math.max(800, Math.min(8000, Math.round((weightKg * 30) / 50) * 50));
+
 export const ProfileView: React.FC<ProfileViewProps> = ({
   profile,
   isSignedIn,
@@ -29,7 +32,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const first = draft.displayName.trim().split(' ')[0] || draft.firstName;
-    onSaveProfile({ ...draft, firstName: first });
+    onSaveProfile({
+      ...draft,
+      firstName: first,
+      dailyNutritionCalorieGoal: draft.weightKg
+        ? estimateCaloriesFromWeight(draft.weightKg)
+        : draft.dailyNutritionCalorieGoal,
+    });
     setSaved(true);
     window.setTimeout(() => setSaved(false), 3000);
   };
@@ -133,6 +142,18 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             />
           </div>
           <div>
+            <label className="text-xs font-medium text-[#5B507A] block mb-1">Gender</label>
+            <select
+              value={draft.gender || ''}
+              onChange={(e) => setDraft({ ...draft, gender: (e.target.value || undefined) as UserProfile['gender'] })}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F9F7FF] border border-[#E5DCFA] text-sm"
+            >
+              <option value="">Choose gender</option>
+              <option value="female">Female</option>
+              <option value="male">Male</option>
+            </select>
+          </div>
+          <div>
             <label className="text-xs font-medium text-[#5B507A] block mb-1">Fitness Experience</label>
             <select
               value={draft.experience}
@@ -160,6 +181,27 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             />
           </div>
           <div>
+            <label className="text-xs font-medium text-[#5B507A] block mb-1">Current Weight (kg)</label>
+            <input
+              type="number"
+              min="25"
+              max="300"
+              step="0.1"
+              value={draft.weightKg ?? ''}
+              onChange={(e) => {
+                const weightKg = Number(e.target.value) || undefined;
+                setDraft({
+                  ...draft,
+                  weightKg,
+                  dailyNutritionCalorieGoal: weightKg
+                    ? estimateCaloriesFromWeight(weightKg)
+                    : draft.dailyNutritionCalorieGoal,
+                });
+              }}
+              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F9F7FF] border border-[#E5DCFA] text-sm tabular-nums"
+            />
+          </div>
+          <div>
             <label className="text-xs font-medium text-[#5B507A] block mb-1">Daily Active Calorie Burn Goal</label>
             <input
               type="number"
@@ -170,18 +212,14 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#F9F7FF] border border-[#E5DCFA] text-sm tabular-nums"
             />
           </div>
-          <div>
-            <label className="text-xs font-medium text-[#5B507A] block mb-1">Daily Nutrition Intake Goal (kcal)</label>
-            <input
-              type="number"
-              min="800"
-              max="8000"
-              value={draft.dailyNutritionCalorieGoal}
-              onChange={(e) =>
-                setDraft({ ...draft, dailyNutritionCalorieGoal: Number(e.target.value) || 1800 })
-              }
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#F9F7FF] border border-[#E5DCFA] text-sm tabular-nums"
-            />
+          <div className="rounded-xl border border-[#E5DCFA] bg-[#F9F7FF] px-3.5 py-3">
+            <p className="text-xs font-medium text-[#5B507A]">Estimated Daily Nutrition Target</p>
+            <p className="mt-1 text-lg font-bold text-[#4E31E0]">
+              {draft.dailyNutritionCalorieGoal.toLocaleString()} kcal/day
+            </p>
+            <p className="mt-1 text-[11px] text-[#7B7197]">
+              Automatically estimated at about 30 kcal per kg of current weight. This is a rough tracking reference, not a personal diet prescription.
+            </p>
           </div>
           <div>
             <label className="text-xs font-medium text-[#5B507A] block mb-1">Daily Step Goal</label>
