@@ -591,25 +591,26 @@ function ThriveShell() {
             )}
 
             {activeModule === 'challenges' && (
-              <ChallengesView
-                challenges={state.challenges}
-                onToggleJoinChallenge={handleToggleJoinChallenge}
-                onLogChallengeProgress={handleLogChallengeProgress}
-              />
+              <>
+                <ChallengesView
+                  challenges={state.challenges}
+                  onToggleJoinChallenge={handleToggleJoinChallenge}
+                  onLogChallengeProgress={handleLogChallengeProgress}
+                />
+                <div className="mt-8">
+                  <CommunityView
+                    posts={state.communityPosts}
+                    challenges={state.challenges}
+                    authorName={state.profile.displayName}
+                    onToggleLike={handleToggleLike}
+                    onAddPost={handleAddPost}
+                    onToggleJoinChallenge={handleToggleJoinChallenge}
+                  />
+                </div>
+              </>
             )}
 
             {activeModule === 'analytics' && <AnalyticsView state={state} />}
-
-            {activeModule === 'community' && (
-              <CommunityView
-                posts={state.communityPosts}
-                challenges={state.challenges}
-                authorName={state.profile.displayName}
-                onToggleLike={handleToggleLike}
-                onAddPost={handleAddPost}
-                onToggleJoinChallenge={handleToggleJoinChallenge}
-              />
-            )}
 
             {activeModule === 'profile' && (
               <ProfileView
