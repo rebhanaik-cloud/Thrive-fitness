@@ -122,9 +122,24 @@ function ThriveShell() {
   const handleSignIn = useCallback(async () => {
     try {
       await signInWithPopup(auth, googleProvider);
+      showNotice('Google sign-in successful. Your THRIVE data is syncing.');
     } catch (err) {
-      console.error('Google Sign-In cancelled or failed:', err);
-      showNotice('Sign-in was cancelled or blocked. Please try again.');
+      const authError = err as { code?: string; message?: string };
+      const code = authError?.code || 'unknown';
+      console.error('Google Sign-In failed:', { code, message: authError?.message, error: err });
+
+      const messages: Record<string, string> = {
+        'auth/popup-blocked': 'Your browser blocked the Google sign-in popup. Allow popups for localhost and try again.',
+        'auth/popup-closed-by-user': 'The Google sign-in window was closed before sign-in finished.',
+        'auth/cancelled-popup-request': 'A sign-in popup is already open. Finish it or close it, then try again.',
+        'auth/unauthorized-domain': 'This website is not authorized for Firebase sign-in. Add localhost to Firebase Authentication → Settings → Authorized domains.',
+        'auth/operation-not-allowed': 'Google sign-in is disabled. Enable the Google provider in Firebase Authentication → Sign-in method.',
+        'auth/network-request-failed': 'Network request failed. Check your internet connection, disable VPN/ad blockers temporarily, and retry.',
+        'auth/invalid-api-key': 'Firebase rejected the configured API key. Check firebase-applet-config.json and the Firebase project.',
+        'auth/unauthorized-continue-uri': 'Firebase rejected the sign-in redirect domain. Check the authorized domains in Firebase Authentication.',
+      };
+
+      showNotice(messages[code] || `Google sign-in failed (${code}). Open the browser console for the full Firebase error.`);
     }
   }, [showNotice]);
 
