@@ -9,7 +9,6 @@ import {
   Sparkles,
   Trophy,
   LineChart,
-  Users,
   UserRound,
   CalendarHeart,
   PanelLeftClose,
@@ -40,7 +39,6 @@ const ICONS: Record<NavModuleId, React.ComponentType<{ className?: string }>> = 
   'ai-coach': Sparkles,
   challenges: Trophy,
   analytics: LineChart,
-  community: Users,
   profile: UserRound,
   'period-tracker': CalendarHeart,
 };
