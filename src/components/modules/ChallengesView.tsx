@@ -8,11 +8,14 @@ interface ChallengesViewProps {
   onLogChallengeProgress: (challengeId: string) => void;
 }
 
-const BADGE_SHELF = [
-  { id: 'b-momentum', title: 'Momentum Runner', subtitle: '4+ day streak', unlocked: true, accent: 'bg-[#FFF1E3] text-[#F2741F]' },
-  { id: 'b-hydra', title: 'Hydra Pro', subtitle: '2.5 L daily goal', unlocked: true, accent: 'bg-[#E6F2FF] text-[#2589F5]' },
-  { id: 'b-consistency', title: 'Studio Starter', subtitle: '5 weekly sessions', unlocked: true, accent: 'bg-[#E8F8EE] text-[#18A558]' },
-  { id: 'b-flow', title: 'Flow Master', subtitle: '5 mobility sessions', unlocked: false, accent: 'bg-[#F3EEFF] text-[#8B81A8]' },
+const BADGE_ACCENTS = [
+  'bg-[#F3EEFF] text-[#6B4EFF]',
+  'bg-[#E6F2FF] text-[#2589F5]',
+  'bg-[#E8F8EE] text-[#18A558]',
+  'bg-[#FFF1E3] text-[#F2741F]',
+  'bg-[#FCE7F3] text-[#D9469F]',
+  'bg-[#E0F2FE] text-[#0284C7]',
+  'bg-[#FEF3C7] text-[#B45309]',
 ];
 
 export const ChallengesView: React.FC<ChallengesViewProps> = ({
@@ -33,7 +36,7 @@ export const ChallengesView: React.FC<ChallengesViewProps> = ({
             THRIVE Challenges
           </h1>
           <p className="text-sm text-[#6E648C]">
-            Build streaks, unlock badges, and earn reward points across weekly movement goals.
+            Small student-life wins count: focus sessions, mood check-ins, movement, rest and campus kindness.
           </p>
         </div>
       </div>
@@ -57,7 +60,7 @@ export const ChallengesView: React.FC<ChallengesViewProps> = ({
             <p className="font-display text-3xl font-bold text-[#1E1638] mt-1">
               {totalPoints.toLocaleString()}
             </p>
-            <p className="text-xs text-[#A14B84] mt-0.5">50 pts per logged check-in</p>
+            <p className="text-xs text-[#A14B84] mt-0.5">50 pts per activity · 200 bonus per completed challenge</p>
           </div>
           <span className="w-11 h-11 rounded-2xl bg-[#F8D0EA] text-[#D9469F] flex items-center justify-center">
             <Star className="w-5 h-5" />
@@ -68,9 +71,9 @@ export const ChallengesView: React.FC<ChallengesViewProps> = ({
           <div>
             <p className="text-xs font-medium text-[#2E6B47]">Badges Unlocked</p>
             <p className="font-display text-3xl font-bold text-[#1E1638] mt-1">
-              {BADGE_SHELF.filter((b) => b.unlocked).length}/{BADGE_SHELF.length}
+              {unlockedBadges}/{badgeShelf.length}
             </p>
-            <p className="text-xs text-[#3C7F57] mt-0.5">Next badge: Flow Master</p>
+            <p className="text-xs text-[#3C7F57] mt-0.5">{badgeShelf.find((badge) => !badge.unlocked)?.title || 'All badges earned!'}</p>
           </div>
           <span className="w-11 h-11 rounded-2xl bg-[#CBF0D8] text-[#18A558] flex items-center justify-center">
             <Award className="w-5 h-5" />
@@ -140,7 +143,7 @@ export const ChallengesView: React.FC<ChallengesViewProps> = ({
                       type="button"
                       onClick={() => onLogChallengeProgress(ch.id)}
                       className="inline-flex items-center justify-center gap-1 px-3.5 py-2.5 rounded-full bg-[#24194A] text-white text-xs font-semibold hover:bg-[#352669] cursor-pointer whitespace-nowrap"
-                      title="Log +1 progress"
+                      title="Log one completed activity"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Log
@@ -159,11 +162,11 @@ export const ChallengesView: React.FC<ChallengesViewProps> = ({
           <h2 className="font-display text-lg font-semibold text-[#1E1638]">
             Badges & Milestones
           </h2>
-          <span className="text-xs text-[#6E648C]">Earn badges by staying consistent</span>
+          <span className="text-xs text-[#6E648C]">Complete a challenge to unlock its badge</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {BADGE_SHELF.map((badge) => (
+          {badgeShelf.map((badge) => (
             <div
               key={badge.id}
               className={`rounded-2xl p-4 border ${
