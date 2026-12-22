@@ -155,7 +155,7 @@ export const FocusStudyView: React.FC = () => {
           </div>
 
           <div className="absolute right-[8%] top-[12%] hidden w-[17%] space-y-2 sm:block">
-            <div className="rounded-xl border border-white/20 bg-[#2C2B3A]/25 p-3 shadow-lg backdrop-blur-sm"><div className="mb-2 flex gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#F1C78F]" /><span className="h-1.5 w-1.5 rounded-full bg-white/50" /><span className="h-1.5 w-1.5 rounded-full bg-white/50" /></div><div className="space-y-2">{[0,1,2].map((n) => <div key={n} className="h-2 rounded bg-white/20" style={{ width: `${82 - n * 13}%` }} />}</div></div>
+            <div className="rounded-xl border border-white/20 bg-[#2C2B3A]/25 p-3 shadow-lg backdrop-blur-sm"><div className="mb-2 flex gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#F1C78F]" /><span className="h-1.5 w-1.5 rounded-full bg-white/50" /><span className="h-1.5 w-1.5 rounded-full bg-white/50" /></div><div className="space-y-2">{[0,1,2].map((n) => <div key={n} className="h-2 rounded bg-white/20" style={{ width: n === 0 ? '82%' : n === 1 ? '69%' : '56%' }} />}</div></div>
             <div className="ml-auto flex h-20 w-20 items-end justify-center rounded-t-full bg-[#31594B]/70 pb-2"><div className="h-9 w-9 rounded-full bg-[#6E9A70]" /></div>
           </div>
 
