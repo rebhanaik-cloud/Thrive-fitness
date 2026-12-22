@@ -27,6 +27,14 @@ export const ChallengesView: React.FC<ChallengesViewProps> = ({
   const completedCount = challenges.filter((c) => c.progress >= c.target).length;
   const totalPoints =
     challenges.reduce((sum, c) => sum + c.progress * 50, 0) + completedCount * 200;
+  const badgeShelf = challenges.map((challenge, index) => ({
+    id: challenge.id,
+    title: challenge.badgeLabel,
+    subtitle: `Complete: ${challenge.title}`,
+    unlocked: challenge.progress >= challenge.target && challenge.target > 0,
+    accent: BADGE_ACCENTS[index % BADGE_ACCENTS.length],
+  }));
+  const unlockedBadges = badgeShelf.filter((badge) => badge.unlocked).length;
 
   return (
     <div className="space-y-6 pb-8">
