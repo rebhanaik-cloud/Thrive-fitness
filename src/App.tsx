@@ -379,12 +379,19 @@ function ThriveShell() {
     }
   };
 
-  const handleSaveProfile = (updated: UserProfile) => {
-    setState((prev) => ({ ...prev, profile: updated }));
-    if (authUser) {
-      persistTask(syncProfile(authUser.uid, updated), 'Could not save profile changes.');
+  const handleSaveProfile = async (updated: UserProfile) => {
+    try {
+      if (authUser) {
+        // Do not leave onboarding until Firestore confirms this user's profile was saved.
+        await syncProfile(authUser.uid, updated);
+      }
+      setState((prev) => ({ ...prev, profile: updated }));
+      if (updated.onboardingCompleted) setNeedsOnboarding(false);
+    } catch (err) {
+      console.error('Could not save profile changes:', err);
+      showNotice('Could not save profile changes. Check that the latest Firestore rules are published, then try again.');
+      throw err;
     }
-    if (updated.onboardingCompleted) setNeedsOnboarding(false);
   };
 
   const handleToggleJoinChallenge = (challengeId: string) => {
