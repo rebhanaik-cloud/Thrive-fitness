@@ -4,7 +4,7 @@ import { CheckCircle2, ChevronRight, LogOut, Sparkles } from 'lucide-react';
 
 interface Props {
   profile: UserProfile;
-  onComplete: (profile: UserProfile) => void;
+  onComplete: (profile: UserProfile) => Promise<void> | void;
   onSignOut: () => void;
 }
 
@@ -39,16 +39,20 @@ export const OnboardingView: React.FC<Props> = ({ profile, onComplete, onSignOut
   const next = () => setStep(s => Math.min(3, s + 1));
   const finish = async () => {
     setSaving(true);
-    onComplete({
-      ...draft,
-      firstName: draft.displayName.trim().split(/\s+/)[0] || 'Member',
-      goals: draft.goals,
-      collegeName: college.trim(),
-      courseYear: course.trim(),
-      studyHours,
-      stressors,
-      onboardingCompleted: true,
-    });
+    try {
+      await onComplete({
+        ...draft,
+        firstName: draft.displayName.trim().split(/\\s+/)[0] || 'Member',
+        goals: draft.goals,
+        collegeName: college.trim(),
+        courseYear: course.trim(),
+        studyHours,
+        stressors,
+        onboardingCompleted: true,
+      });
+    } catch {
+      setSaving(false);
+    }
   };
   return (
     <div className="min-h-screen bg-[#F8F6FF] px-4 py-8 flex items-center justify-center">
