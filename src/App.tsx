@@ -15,7 +15,7 @@ import {
   ThriveAppState,
   UserProfile,
 } from './types/thrive';
-import { createInitialAppState, DEFAULT_AVATAR_URL, getTodayDateKey } from './data/seedData';
+import { createInitialAppState, createFreshUserAppState, DEFAULT_AVATAR_URL, getTodayDateKey } from './data/seedData';
 import {
   initializeCloudAccount,
   loadCloudState,
@@ -94,30 +94,32 @@ function ThriveShell() {
         return;
       }
       const userFallback = {
-        displayName: user.displayName || 'Rebha Naik',
+        displayName: user.displayName || 'Thrive Member',
         email: user.email || '',
         photoUrl: user.photoURL || DEFAULT_AVATAR_URL,
       };
+      // Clear the previous session immediately; never render another account's data while loading.
+      setState(createFreshUserAppState({
+        uid: user.uid,
+        displayName: userFallback.displayName,
+        firstName: userFallback.displayName.split(' ')[0] || 'Member',
+        email: userFallback.email,
+        photoUrl: userFallback.photoUrl,
+      }));
+      setNeedsOnboarding(false);
       try {
         const existing = await loadCloudState(user.uid, userFallback);
         if (existing) {
           setState(existing);
           setNeedsOnboarding(existing.profile.onboardingCompleted === false);
         } else {
-          const fresh = createInitialAppState({
+          const fresh = createFreshUserAppState({
             uid: user.uid,
             displayName: userFallback.displayName,
             firstName: userFallback.displayName.split(' ')[0] || 'Member',
             email: userFallback.email,
             photoUrl: userFallback.photoUrl,
           });
-          // Start every new account with empty personal history, never demo activity.
-          fresh.metrics = { dateKey: getTodayDateKey(), caloriesKcal: 0, caloriesDeltaPct: 0, steps: 0, stepsDeltaPct: 0, activeMinutes: 0, activeMinutesDeltaPct: 0, waterLiters: 0, waterDeltaPct: 0, weeklySessionsDone: 0, weeklyGoalPct: 0 };
-          fresh.planItems = []; fresh.activityDays = []; fresh.weightEntries = [];
-          fresh.activities = []; fresh.customWorkouts = []; fresh.meals = []; fresh.habits = [];
-          fresh.sleepLogs = []; fresh.aiMessages = []; fresh.communityPosts = [];
-          fresh.challenges = []; fresh.notifications = [];
-          fresh.profile.onboardingCompleted = false;
           setState(fresh);
           setNeedsOnboarding(true);
           await initializeCloudAccount(fresh);
