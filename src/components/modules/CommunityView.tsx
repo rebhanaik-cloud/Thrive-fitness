@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Heart, MessageSquare, Trophy, Send, Check } from 'lucide-react';
+import { Heart, MessageSquare, Trophy, Send, Check, Users, BookOpen, Footprints, HandHeart } from 'lucide-react';
 import { ChallengeItem, CommunityPost } from '../../types/thrive';
 import { DEFAULT_AVATAR_URL } from '../../data/seedData';
 
@@ -12,11 +12,10 @@ interface CommunityViewProps {
   onToggleJoinChallenge: (challengeId: string) => void;
 }
 
-const LEADERBOARD = [
-  { name: 'Aarohi Patel', km: 42.8, sessions: 6 },
-  { name: 'Rebha Naik', km: 38.2, sessions: 5 },
-  { name: 'Maya Lin', km: 34.6, sessions: 5 },
-  { name: 'Kabir Rao', km: 29.5, sessions: 4 },
+const STUDENT_CIRCLES = [
+  { challengeId: 'ch-focus-sprint', title: 'Study & Focus Buddies', detail: 'Quiet co-study sessions, focus sprints and gentle accountability.', members: 'Study together', Icon: BookOpen },
+  { challengeId: 'ch-move-break', title: 'Campus Move Club', detail: 'Walk between classes, stretch and make movement social.', members: 'Move together', Icon: Footprints },
+  { challengeId: 'ch-kindness-chain', title: 'Good Energy Circle', detail: 'Share notes, encourage classmates and celebrate small wins.', members: 'Support each other', Icon: HandHeart },
 ];
 
 export const CommunityView: React.FC<CommunityViewProps> = ({
@@ -45,7 +44,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
           THRIVE Community & Challenges
         </h1>
         <p className="text-sm text-[#6E648C]">
-          Join active movement challenges, celebrate milestones, and connect with your club.
+          A supportive student space for study wins, healthy habits, encouragement and real-life campus connections.
         </p>
       </div>
 
@@ -102,7 +101,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
               type="text"
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
-              placeholder={`Share a workout win, ${authorName.split(' ')[0]}...`}
+              placeholder={`Share a study win, wellness moment or something kind a classmate did...`}
               className="w-full px-3.5 py-2 rounded-xl bg-[#F8F5FF] border border-[#E5DCFA] text-sm focus:outline-none focus:ring-2 focus:ring-[#6B4EFF]/30"
             />
             <div className="flex items-center gap-2">
@@ -110,7 +109,7 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
                 type="text"
                 value={metric}
                 onChange={(e) => setMetric(e.target.value)}
-                placeholder="Stats (e.g., 5 km · 31:20)"
+                placeholder="Optional context (e.g., 45-min focus sprint)"
                 className="flex-1 px-3 py-1.5 rounded-xl bg-[#F8F5FF] border border-[#E5DCFA] text-xs"
               />
               <button
@@ -160,34 +159,38 @@ export const CommunityView: React.FC<CommunityViewProps> = ({
           ))}
         </div>
 
-        {/* Leaderboard */}
-        <div className="lg:col-span-5 thrive-card rounded-[26px] p-5 h-fit">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display text-lg font-semibold text-[#1E1638]">
-              Weekly Leaderboard
-            </h2>
-            <span className="text-xs text-[#7C729B]">Demo cohort</span>
+        {/* Student circles */}
+        <div className="lg:col-span-5 thrive-card rounded-[26px] p-5 h-fit space-y-4">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <Users className="w-5 h-5 text-[#6B4EFF]" />
+              <h2 className="font-display text-lg font-semibold text-[#1E1638]">Find your student circle</h2>
+            </div>
+            <p className="text-xs text-[#7C729B]">Join around a shared habit — no rankings or pressure.</p>
           </div>
-          <div className="space-y-2.5">
-            {LEADERBOARD.map((row, idx) => (
-              <div
-                key={row.name}
-                className="flex items-center justify-between px-4 py-3 rounded-2xl bg-[#F9F7FF]"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="w-6 h-6 rounded-full bg-[#ECE7FF] text-[#4E31E0] text-xs font-bold flex items-center justify-center tabular-nums">
-                    {idx + 1}
-                  </span>
+          {STUDENT_CIRCLES.map((circle) => {
+            const challenge = challenges.find((item) => item.id === circle.challengeId);
+            if (!challenge) return null;
+            const CircleIcon = circle.Icon;
+            return (
+              <div key={circle.challengeId} className="rounded-2xl border border-[#EAE4FA] bg-[#FAF8FF] p-4">
+                <div className="flex items-center gap-2.5 mb-2">
+                  <span className="w-9 h-9 rounded-xl bg-white text-[#6B4EFF] flex items-center justify-center"><CircleIcon className="w-4 h-4" /></span>
                   <div>
-                    <p className="text-sm font-semibold text-[#1E1638]">{row.name}</p>
-                    <p className="text-[11px] text-[#6E648C] tabular-nums">{row.sessions} sessions</p>
+                    <p className="text-sm font-semibold text-[#1E1638]">{circle.title}</p>
+                    <p className="text-[11px] text-[#7C729B]">{circle.members}</p>
                   </div>
                 </div>
-                <span className="font-mono text-sm font-bold text-[#4E31E0] tabular-nums">
-                  {row.km} km
-                </span>
+                <p className="text-xs leading-relaxed text-[#6E648C] mb-3">{circle.detail}</p>
+                <button type="button" onClick={() => onToggleJoinChallenge(challenge.id)} className={`w-full py-2 rounded-full text-xs font-semibold cursor-pointer ${challenge.joined ? 'bg-[#E8F8EE] text-[#166534]' : 'bg-[#6B4EFF] text-white hover:bg-[#5A3EE8]'}`}>
+                  {challenge.joined ? 'Joined · Leave circle' : 'Join this circle'}
+                </button>
               </div>
-            ))}
+            );
+          })}
+          <div className="rounded-2xl bg-[#F2EEFF] p-4">
+            <div className="flex items-center gap-2 mb-1"><Heart className="w-4 h-4 text-[#D9469F]" /><p className="text-xs font-semibold text-[#392E57]">Community promise</p></div>
+            <p className="text-xs leading-relaxed text-[#6E648C]">Celebrate effort, not comparison. Share only what you are comfortable sharing, and keep personal or health details private.</p>
           </div>
         </div>
       </div>
