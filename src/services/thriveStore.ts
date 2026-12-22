@@ -157,6 +157,7 @@ export async function loadCloudState(
       email: String(p.email || base.profile.email),
       photoUrl: String(p.photoUrl || base.profile.photoUrl),
       age: typeof p.age === 'number' ? p.age : undefined,
+      gender: p.gender === 'male' || p.gender === 'female' ? p.gender : undefined,
       experience: (p.experience as UserProfile['experience']) || base.profile.experience,
       preferredActivities: Array.isArray(p.preferredActivities)
         ? safePreferredActivities(p.preferredActivities as ActivityType[])
@@ -458,6 +459,7 @@ export async function syncProfile(uid: string, profile: UserProfile): Promise<vo
       firstName: str(profile.firstName, 40),
       photoUrl: str(profile.photoUrl, 500),
       age: profile.age ? clamp(profile.age, 10, 120) : null,
+      ...(profile.gender ? { gender: profile.gender } : {}),
       experience: profile.experience,
       heightCm: profile.heightCm ? clamp(profile.heightCm, 80, 260) : null,
       weightKg: profile.weightKg ? clamp(profile.weightKg, 25, 300) : null,
