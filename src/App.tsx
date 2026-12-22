@@ -55,32 +55,42 @@ import { PeriodTrackerView } from './components/modules/PeriodTrackerView';
 
 function WelcomeAuthScreen({ onSignIn, notice }: { onSignIn: () => void; notice: string }) {
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F8F5FF] px-5 py-10">
-      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#DCCFFF]/60 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 -right-20 h-[28rem] w-[28rem] rounded-full bg-[#FAD7EC]/60 blur-3xl" />
-      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-[34px] border border-white/80 bg-white/80 shadow-[0_30px_100px_rgba(63,42,110,.13)] backdrop-blur-xl lg:grid-cols-2">
-        <section className="flex flex-col justify-between bg-gradient-to-br from-[#211744] via-[#49318A] to-[#8A55C7] p-8 text-white sm:p-11">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-2 text-xs font-semibold tracking-wide"><Sparkles className="h-4 w-4" /> YOUR WELLNESS COMPANION</div>
-            <h1 className="mt-9 font-display text-4xl font-bold leading-tight sm:text-5xl">A better rhythm starts with <span className="text-[#F7B8DC]">you.</span></h1>
-            <p className="mt-5 max-w-md text-sm leading-7 text-white/75">Make space for your mind, studies and movement. Build healthy streaks, celebrate little wins and find your people.</p>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F7F4FF] px-4 py-8 sm:px-6">
+      <div className="pointer-events-none absolute -left-28 -top-28 h-96 w-96 rounded-full bg-[#DCCFFF]/60 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-40 -right-24 h-[30rem] w-[30rem] rounded-full bg-[#FAD7EC]/60 blur-3xl" />
+      <div className="pointer-events-none absolute right-[18%] top-[12%] h-24 w-24 rounded-full border border-[#C4B0FF]/40" />
+      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-[30px] border border-white/90 bg-white/85 shadow-[0_28px_90px_rgba(63,42,110,.14)] backdrop-blur-xl lg:min-h-[590px] lg:grid-cols-[1.05fr_.95fr]">
+        <section className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#211744] via-[#49318A] to-[#8060C7] p-7 text-white sm:p-10 lg:p-12">
+          <div className="pointer-events-none absolute -bottom-24 -right-20 h-72 w-72 rounded-full border border-white/10" />
+          <div className="pointer-events-none absolute -bottom-14 -right-10 h-52 w-52 rounded-full border border-white/10" />
+          <div className="relative">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-2 text-[11px] font-bold tracking-[.16em]"><Sparkles className="h-3.5 w-3.5 text-[#F7B8DC]" /> THRIVE WELLNESS</div>
+            <h1 className="mt-10 max-w-md font-display text-[2.6rem] font-bold leading-[1.12] sm:text-5xl">Find your balance. <span className="text-[#F7B8DC]">Grow at your pace.</span></h1>
+            <p className="mt-5 max-w-sm text-sm leading-7 text-white/75">A calmer space for your mind, studies and movement. Take small steps, build healthy habits and celebrate every little win.</p>
           </div>
-          <div className="mt-12 grid grid-cols-3 gap-2">
-            <div className="rounded-2xl border border-white/10 bg-white/10 p-3"><Flame className="h-5 w-5 text-[#FFC78B]" /><p className="mt-2 text-[11px] font-semibold">Daily streaks</p></div>
-            <div className="rounded-2xl border border-white/10 bg-white/10 p-3"><BookHeart className="h-5 w-5 text-[#F7B8DC]" /><p className="mt-2 text-[11px] font-semibold">Student balance</p></div>
-            <div className="rounded-2xl border border-white/10 bg-white/10 p-3"><Activity className="h-5 w-5 text-[#B9F0D0]" /><p className="mt-2 text-[11px] font-semibold">Wellness goals</p></div>
+          <div className="relative mt-12">
+            <p className="mb-3 text-[10px] font-bold uppercase tracking-[.2em] text-white/55">Your everyday wellness toolkit</p>
+            <div className="grid grid-cols-3 gap-2.5">
+              <div className="rounded-2xl border border-white/10 bg-white/10 p-3.5 backdrop-blur-sm"><Flame className="h-5 w-5 text-[#FFC78B]" /><p className="mt-2 text-[11px] font-semibold">Daily streaks</p></div>
+              <div className="rounded-2xl border border-white/10 bg-white/10 p-3.5 backdrop-blur-sm"><BookHeart className="h-5 w-5 text-[#F7B8DC]" /><p className="mt-2 text-[11px] font-semibold">Study balance</p></div>
+              <div className="rounded-2xl border border-white/10 bg-white/10 p-3.5 backdrop-blur-sm"><Activity className="h-5 w-5 text-[#B9F0D0]" /><p className="mt-2 text-[11px] font-semibold">Wellness goals</p></div>
+            </div>
+            <p className="mt-7 text-xs text-white/55">Small steps. Real progress. Your pace.</p>
           </div>
         </section>
-        <section className="flex flex-col justify-center p-8 sm:p-11">
-          <div className="mb-8 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F0EAFF] text-[#6B4EFF]"><Activity className="h-6 w-6" /></div>
+        <section className="flex flex-col justify-center bg-white/90 px-7 py-10 sm:px-11 lg:px-12">
+          <div className="mb-8 flex items-center justify-between">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F0EAFF] text-[#6B4EFF]"><Activity className="h-5 w-5" /></div>
+            <span className="rounded-full border border-[#EAE4FA] bg-[#FAF8FF] px-3 py-1.5 text-[10px] font-semibold tracking-wide text-[#897BAE]">YOUR SPACE, YOUR PACE</span>
+          </div>
           <p className="text-xs font-bold uppercase tracking-[.18em] text-[#9279D6]">Welcome to THRIVE</p>
-          <h2 className="mt-2 font-display text-3xl font-bold text-[#241A43]">Start your journey</h2>
-          <p className="mt-3 text-sm leading-6 text-[#766B91]">Create an account or sign in to access your personal wellness space. Your dashboard stays private until you sign in.</p>
-          <button type="button" onClick={onSignIn} className="mt-8 flex w-full items-center justify-center gap-2 rounded-full bg-[#6B4EFF] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#6B4EFF]/20 transition hover:-translate-y-0.5 hover:bg-[#583DDB]">Create account with Google <ArrowRight className="h-4 w-4" /></button>
-          <button type="button" onClick={onSignIn} className="mt-3 w-full rounded-full border border-[#E5DDF7] bg-white px-5 py-3 text-sm font-semibold text-[#4B3B70] transition hover:bg-[#F8F5FF]">Already have an account? Sign in</button>
-          <div className="mt-6 flex items-start gap-2 rounded-2xl bg-[#F7F4FF] p-3.5 text-xs leading-relaxed text-[#766B91]"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#6B4EFF]" /> Your personal progress and profile are shown after authentication.</div>
+          <h2 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#241A43] sm:text-[2.1rem]">Let’s get started.</h2>
+          <p className="mt-3 max-w-sm text-sm leading-6 text-[#766B91]">Sign in to continue to your personal wellness space, or create an account to begin your journey.</p>
+          <button type="button" onClick={onSignIn} className="mt-8 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#6B4EFF] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#6B4EFF]/20 transition duration-200 hover:-translate-y-0.5 hover:bg-[#583DDB] focus:outline-none focus:ring-4 focus:ring-[#6B4EFF]/20">Create account with Google <ArrowRight className="h-4 w-4" /></button>
+          <button type="button" onClick={onSignIn} className="mt-3 w-full rounded-2xl border border-[#E5DDF7] bg-white px-5 py-3.5 text-sm font-semibold text-[#4B3B70] transition hover:border-[#CDBEFF] hover:bg-[#F8F5FF] focus:outline-none focus:ring-4 focus:ring-[#6B4EFF]/10">Already have an account? Sign in</button>
+          <div className="mt-6 flex items-start gap-2.5 rounded-2xl border border-[#EEE8FC] bg-[#F8F5FF] p-3.5 text-xs leading-relaxed text-[#766B91]"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#6B4EFF]" /> Your profile and personal progress are private and appear after you sign in.</div>
           {notice && <p role="alert" className="mt-4 rounded-xl bg-[#FEF3F2] p-3 text-xs text-[#B42318]">{notice}</p>}
-          <p className="mt-8 text-center text-[11px] text-[#A096B5]">Small steps. Real progress. Your pace.</p>
+          <p className="mt-8 text-center text-[11px] text-[#A096B5]">Made for the moments that matter.</p>
         </section>
       </div>
     </main>
