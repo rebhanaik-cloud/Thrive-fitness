@@ -11,6 +11,7 @@ import {
   LineChart,
   Users,
   UserRound,
+  CalendarHeart,
   PanelLeftClose,
   PanelLeftOpen,
   X,
@@ -26,6 +27,7 @@ interface SidebarProps {
   onToggleCollapse: () => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  gender?: 'male' | 'female';
 }
 
 const ICONS: Record<NavModuleId, React.ComponentType<{ className?: string }>> = {
@@ -40,6 +42,7 @@ const ICONS: Record<NavModuleId, React.ComponentType<{ className?: string }>> = 
   analytics: LineChart,
   community: Users,
   profile: UserRound,
+  'period-tracker': CalendarHeart,
 };
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -49,6 +52,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleCollapse,
   mobileOpen,
   onCloseMobile,
+  gender,
 }) => {
   const navContent = (isMobile: boolean) => (
     <div className="flex flex-col h-full">
@@ -95,7 +99,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Navigation links */}
       <nav className="flex-1 px-3 space-y-1 overflow-y-auto" aria-label="Main navigation">
-        {NAV_MODULES.map((mod) => {
+        {NAV_MODULES.filter((mod) => mod.id !== 'period-tracker' || gender === 'female').map((mod) => {
           const Icon = ICONS[mod.id];
           const isActive = activeModule === mod.id;
           return (
