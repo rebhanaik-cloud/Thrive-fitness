@@ -568,3 +568,74 @@ export function createInitialAppState(
     ],
   };
 }
+
+/**
+ * A blank, account-scoped starting point for a newly authenticated user.
+ * Keep demo fixtures in createInitialAppState for signed-out preview only.
+ */
+export function createFreshUserAppState(
+  overrides?: Partial<{ uid: string; displayName: string; firstName: string; email: string; photoUrl: string }>,
+): ThriveAppState {
+  const todayKey = getTodayDateKey();
+  const fresh = createInitialAppState(overrides);
+  return {
+    ...fresh,
+    profile: {
+      ...fresh.profile,
+      uid: overrides?.uid ?? 'new-user',
+      displayName: overrides?.displayName ?? 'Thrive Member',
+      firstName: overrides?.firstName ?? 'Member',
+      email: overrides?.email ?? '',
+      photoUrl: overrides?.photoUrl || DEFAULT_AVATAR_URL,
+      age: undefined,
+      experience: 'beginner',
+      goals: [],
+      preferredActivities: [],
+      heightCm: undefined,
+      weightKg: undefined,
+      dietaryPreferences: [],
+      dailyCalorieGoal: 2000,
+      dailyNutritionCalorieGoal: 2000,
+      dailyStepGoal: 8000,
+      dailyActiveMinutesGoal: 30,
+      dailyWaterGoalLiters: 2,
+      dailyProteinGoalG: 60,
+      dailyCarbsGoalG: 250,
+      dailyFatGoalG: 65,
+      weeklySessionGoal: 3,
+      targetWeightKg: 60,
+      aiDataPermission: false,
+      onboardingCompleted: false,
+      collegeName: '',
+      courseYear: '',
+      studyHours: '',
+      stressors: [],
+    },
+    metrics: {
+      dateKey: todayKey,
+      caloriesKcal: 0,
+      caloriesDeltaPct: 0,
+      steps: 0,
+      stepsDeltaPct: 0,
+      activeMinutes: 0,
+      activeMinutesDeltaPct: 0,
+      waterLiters: 0,
+      waterDeltaPct: 0,
+      weeklySessionsDone: 0,
+      weeklyGoalPct: 0,
+    },
+    planItems: [],
+    activityDays: [],
+    weightEntries: [],
+    activities: [],
+    customWorkouts: [],
+    meals: [],
+    habits: [],
+    sleepLogs: [],
+    aiMessages: [],
+    communityPosts: [],
+    challenges: [],
+    notifications: [],
+  };
+}
+
