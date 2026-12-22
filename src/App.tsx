@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { MotionConfig } from 'framer-motion';
+import { Activity, ArrowRight, BookHeart, Flame, ShieldCheck, Sparkles } from 'lucide-react';
 import { auth, googleProvider, testConnection } from './lib/firebase';
 import {
   ActivityRecord,
@@ -51,11 +52,48 @@ import { ProfileView } from './components/modules/ProfileView';
 import { OnboardingView } from './components/modules/OnboardingView';
 import { PeriodTrackerView } from './components/modules/PeriodTrackerView';
 
+
+function WelcomeAuthScreen({ onSignIn, notice }: { onSignIn: () => void; notice: string }) {
+  return (
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F8F5FF] px-5 py-10">
+      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#DCCFFF]/60 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-40 -right-20 h-[28rem] w-[28rem] rounded-full bg-[#FAD7EC]/60 blur-3xl" />
+      <div className="relative grid w-full max-w-5xl overflow-hidden rounded-[34px] border border-white/80 bg-white/80 shadow-[0_30px_100px_rgba(63,42,110,.13)] backdrop-blur-xl lg:grid-cols-2">
+        <section className="flex flex-col justify-between bg-gradient-to-br from-[#211744] via-[#49318A] to-[#8A55C7] p-8 text-white sm:p-11">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-2 text-xs font-semibold tracking-wide"><Sparkles className="h-4 w-4" /> YOUR WELLNESS COMPANION</div>
+            <h1 className="mt-9 font-display text-4xl font-bold leading-tight sm:text-5xl">A better rhythm starts with <span className="text-[#F7B8DC]">you.</span></h1>
+            <p className="mt-5 max-w-md text-sm leading-7 text-white/75">Make space for your mind, studies and movement. Build healthy streaks, celebrate little wins and find your people.</p>
+          </div>
+          <div className="mt-12 grid grid-cols-3 gap-2">
+            <div className="rounded-2xl border border-white/10 bg-white/10 p-3"><Flame className="h-5 w-5 text-[#FFC78B]" /><p className="mt-2 text-[11px] font-semibold">Daily streaks</p></div>
+            <div className="rounded-2xl border border-white/10 bg-white/10 p-3"><BookHeart className="h-5 w-5 text-[#F7B8DC]" /><p className="mt-2 text-[11px] font-semibold">Student balance</p></div>
+            <div className="rounded-2xl border border-white/10 bg-white/10 p-3"><Activity className="h-5 w-5 text-[#B9F0D0]" /><p className="mt-2 text-[11px] font-semibold">Wellness goals</p></div>
+          </div>
+        </section>
+        <section className="flex flex-col justify-center p-8 sm:p-11">
+          <div className="mb-8 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F0EAFF] text-[#6B4EFF]"><Activity className="h-6 w-6" /></div>
+          <p className="text-xs font-bold uppercase tracking-[.18em] text-[#9279D6]">Welcome to THRIVE</p>
+          <h2 className="mt-2 font-display text-3xl font-bold text-[#241A43]">Start your journey</h2>
+          <p className="mt-3 text-sm leading-6 text-[#766B91]">Create an account or sign in to access your personal wellness space. Your dashboard stays private until you sign in.</p>
+          <button type="button" onClick={onSignIn} className="mt-8 flex w-full items-center justify-center gap-2 rounded-full bg-[#6B4EFF] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#6B4EFF]/20 transition hover:-translate-y-0.5 hover:bg-[#583DDB]">Create account with Google <ArrowRight className="h-4 w-4" /></button>
+          <button type="button" onClick={onSignIn} className="mt-3 w-full rounded-full border border-[#E5DDF7] bg-white px-5 py-3 text-sm font-semibold text-[#4B3B70] transition hover:bg-[#F8F5FF]">Already have an account? Sign in</button>
+          <div className="mt-6 flex items-start gap-2 rounded-2xl bg-[#F7F4FF] p-3.5 text-xs leading-relaxed text-[#766B91]"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#6B4EFF]" /> Your personal progress and profile are shown after authentication.</div>
+          {notice && <p role="alert" className="mt-4 rounded-xl bg-[#FEF3F2] p-3 text-xs text-[#B42318]">{notice}</p>}
+          <p className="mt-8 text-center text-[11px] text-[#A096B5]">Small steps. Real progress. Your pace.</p>
+        </section>
+      </div>
+    </main>
+  );
+}
+
 function ThriveShell() {
   const [activeModule, setActiveModule] = useState<NavModuleId>('dashboard');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authUser, setAuthUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [accountLoading, setAccountLoading] = useState(false);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [syncNotice, setSyncNotice] = useState<string>('');
   const [state, setState] = useState<ThriveAppState>(() => createInitialAppState());
@@ -90,10 +128,13 @@ function ThriveShell() {
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (user) => {
       setAuthUser(user);
+      setAuthReady(true);
       if (!user) {
-        setState(createInitialAppState());
+        setAccountLoading(false);
+        setNeedsOnboarding(false);
         return;
       }
+      setAccountLoading(true);
       const userFallback = {
         displayName: user.displayName || 'Thrive Member',
         email: user.email || '',
@@ -124,6 +165,7 @@ function ThriveShell() {
           if (newlyAddedChallenges.length > 0) {
             await Promise.all(newlyAddedChallenges.map((challenge) => upsertChallenge(user.uid, challenge)));
           }
+          setAccountLoading(false);
         } else {
           const fresh = createFreshUserAppState({
             uid: user.uid,
@@ -135,10 +177,12 @@ function ThriveShell() {
           setState(fresh);
           setNeedsOnboarding(true);
           await initializeCloudAccount(fresh);
+          setAccountLoading(false);
         }
       } catch (err) {
         console.error('Could not load cloud profile:', err);
-        showNotice('Could not load your saved cloud data. Showing local session.');
+        showNotice('Could not load your saved cloud data. Please refresh and try again.');
+        setAccountLoading(false);
       }
     });
     return unsub;
@@ -491,6 +535,14 @@ function ThriveShell() {
       );
     }
   };
+
+  if (!authReady || (authUser && accountLoading)) {
+    return <div className="flex min-h-screen items-center justify-center bg-[#F8F5FF]"><div className="text-center"><div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#E7DFFC] border-t-[#6B4EFF]" /><p className="mt-4 text-sm font-medium text-[#766B91]">Getting your THRIVE space ready...</p></div></div>;
+  }
+
+  if (!authUser) {
+    return <WelcomeAuthScreen onSignIn={handleSignIn} notice={syncNotice} />;
+  }
 
   if (authUser && needsOnboarding) {
     return <OnboardingView profile={state.profile} onComplete={handleSaveProfile} onSignOut={handleSignOut} />;
