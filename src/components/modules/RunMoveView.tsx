@@ -98,10 +98,10 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
       zoom: 14,
       zoomControl: true,
     });
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-      subdomains: 'abcd',
-      maxZoom: 20,
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19,
+      crossOrigin: true,
     }).addTo(map);
 
     const poly = L.polyline([], {
@@ -241,6 +241,8 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
 
   const pauseTracking = () => {
     stopGpsWatch();
+    // Prevent distance being measured across the paused interval when GPS resumes.
+    lastAcceptedRef.current = null;
     setTrackingState('paused');
     setGpsStatus('Paused · route saved in this session');
   };
