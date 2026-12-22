@@ -111,8 +111,19 @@ function ThriveShell() {
       try {
         const existing = await loadCloudState(user.uid, userFallback);
         if (existing) {
-          setState(existing);
+          // Add newly released student challenges to existing accounts without resetting progress.
+          const challengeCatalog = createInitialAppState().challenges;
+          const existingChallengeIds = new Set(existing.challenges.map((challenge) => challenge.id));
+          const newlyAddedChallenges = challengeCatalog.filter((challenge) => !existingChallengeIds.has(challenge.id));
+          const mergedState = {
+            ...existing,
+            challenges: [...existing.challenges, ...newlyAddedChallenges],
+          };
+          setState(mergedState);
           setNeedsOnboarding(existing.profile.onboardingCompleted === false);
+          if (newlyAddedChallenges.length > 0) {
+            await Promise.all(newlyAddedChallenges.map((challenge) => upsertChallenge(user.uid, challenge)));
+          }
         } else {
           const fresh = createFreshUserAppState({
             uid: user.uid,
