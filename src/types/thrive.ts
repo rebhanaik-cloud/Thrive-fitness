@@ -55,6 +55,10 @@ export interface UserProfile {
   targetWeightKg: number;
   aiDataPermission: boolean;
   onboardingCompleted?: boolean;
+  collegeName?: string;
+  courseYear?: string;
+  studyHours?: string;
+  stressors?: string[];
 }
 
 export interface DailyMetrics {
