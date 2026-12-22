@@ -21,6 +21,9 @@ export const OnboardingView: React.FC<Props> = ({ profile, onComplete, onSignOut
     goals: [],
     preferredActivities: [],
     experience: 'beginner',
+    age: undefined,
+    heightCm: undefined,
+    weightKg: undefined,
     aiDataPermission: false,
   });
   const [college, setCollege] = useState('');
@@ -40,6 +43,10 @@ export const OnboardingView: React.FC<Props> = ({ profile, onComplete, onSignOut
       ...draft,
       firstName: draft.displayName.trim().split(/\s+/)[0] || 'Member',
       goals: draft.goals,
+      collegeName: college.trim(),
+      courseYear: course.trim(),
+      studyHours,
+      stressors,
       onboardingCompleted: true,
     });
   };
