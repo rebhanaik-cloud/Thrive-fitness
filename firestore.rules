@@ -43,6 +43,7 @@ service cloud.firestore {
         && data.firstName is string && data.firstName.size() >= 1 && data.firstName.size() <= 40
         && data.email is string && data.email.size() <= 160
         && (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500))
+        && (!('gender' in data) || data.gender in ['male', 'female'])
         && (!('experience' in data) || data.experience in ['beginner', 'intermediate', 'advanced'])
         && (!('preferredActivities' in data) || (data.preferredActivities is list && data.preferredActivities.size() <= 3 && data.preferredActivities.hasOnly(['running', 'walking', 'cycling'])))
         && (!('goals' in data) || (data.goals is list && data.goals.size() <= 10))
@@ -226,7 +227,7 @@ service cloud.firestore {
           'dailyStepGoal', 'dailyWaterGoalLiters', 'weeklySessionGoal', 'createdAt', 'updatedAt'
         ])
         && incoming().keys().hasOnly([
-          'ownerId', 'displayName', 'firstName', 'email', 'photoUrl', 'age', 'experience',
+          'ownerId', 'displayName', 'firstName', 'email', 'photoUrl', 'age', 'gender', 'experience',
           'heightCm', 'weightKg', 'preferredActivities', 'goals', 'dietaryPreferences',
           'dailyCalorieGoal', 'dailyNutritionCalorieGoal', 'dailyStepGoal',
           'dailyActiveMinutesGoal', 'dailyWaterGoalLiters', 'dailyProteinGoalG',
@@ -242,7 +243,7 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
-          'displayName', 'firstName', 'photoUrl', 'age', 'experience',
+          'displayName', 'firstName', 'photoUrl', 'age', 'gender', 'experience',
           'heightCm', 'weightKg', 'preferredActivities', 'goals', 'dietaryPreferences',
           'dailyCalorieGoal', 'dailyNutritionCalorieGoal', 'dailyStepGoal',
           'dailyActiveMinutesGoal', 'dailyWaterGoalLiters', 'dailyProteinGoalG',
