@@ -48,12 +48,14 @@ import { ChallengesView } from './components/modules/ChallengesView';
 import { AnalyticsView } from './components/modules/AnalyticsView';
 import { CommunityView } from './components/modules/CommunityView';
 import { ProfileView } from './components/modules/ProfileView';
+import { OnboardingView } from './components/modules/OnboardingView';
 
 function ThriveShell() {
   const [activeModule, setActiveModule] = useState<NavModuleId>('dashboard');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [authUser, setAuthUser] = useState<User | null>(null);
+  const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [syncNotice, setSyncNotice] = useState<string>('');
   const [state, setState] = useState<ThriveAppState>(() => createInitialAppState());
 
@@ -100,6 +102,7 @@ function ThriveShell() {
         const existing = await loadCloudState(user.uid, userFallback);
         if (existing) {
           setState(existing);
+          setNeedsOnboarding(existing.profile.onboardingCompleted === false);
         } else {
           const fresh = createInitialAppState({
             uid: user.uid,
@@ -108,7 +111,15 @@ function ThriveShell() {
             email: userFallback.email,
             photoUrl: userFallback.photoUrl,
           });
+          // Start every new account with empty personal history, never demo activity.
+          fresh.metrics = { dateKey: getTodayDateKey(), caloriesKcal: 0, caloriesDeltaPct: 0, steps: 0, stepsDeltaPct: 0, activeMinutes: 0, activeMinutesDeltaPct: 0, waterLiters: 0, waterDeltaPct: 0, weeklySessionsDone: 0, weeklyGoalPct: 0 };
+          fresh.planItems = []; fresh.activityDays = []; fresh.weightEntries = [];
+          fresh.activities = []; fresh.customWorkouts = []; fresh.meals = []; fresh.habits = [];
+          fresh.sleepLogs = []; fresh.aiMessages = []; fresh.communityPosts = [];
+          fresh.challenges = []; fresh.notifications = [];
+          fresh.profile.onboardingCompleted = false;
           setState(fresh);
+          setNeedsOnboarding(true);
           await initializeCloudAccount(fresh);
         }
       } catch (err) {
@@ -371,6 +382,7 @@ function ThriveShell() {
     if (authUser) {
       persistTask(syncProfile(authUser.uid, updated), 'Could not save profile changes.');
     }
+    if (updated.onboardingCompleted) setNeedsOnboarding(false);
   };
 
   const handleToggleJoinChallenge = (challengeId: string) => {
@@ -454,6 +466,10 @@ function ThriveShell() {
       );
     }
   };
+
+  if (authUser && needsOnboarding) {
+    return <OnboardingView profile={state.profile} onComplete={handleSaveProfile} onSignOut={handleSignOut} />;
+  }
 
   return (
     <MotionConfig reducedMotion="user">
