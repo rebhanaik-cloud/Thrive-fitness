@@ -54,6 +54,7 @@ export interface UserProfile {
   weeklySessionGoal: number;
   targetWeightKg: number;
   aiDataPermission: boolean;
+  onboardingCompleted?: boolean;
 }
 
 export interface DailyMetrics {
