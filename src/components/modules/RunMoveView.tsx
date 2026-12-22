@@ -69,22 +69,33 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
   const [trackingState, setTrackingState] = useState<'idle' | 'active' | 'paused'>('idle');
   const [elapsedSec, setElapsedSec] = useState(0);
   const [distanceKm, setDistanceKm] = useState(0);
-  const [route, setRoute] = useState<[number, number][]>(DEFAULT_DEMO_ROUTE);
-  const [gpsStatus, setGpsStatus] = useState<string>('Ready · OpenStreetMap GPS');
+  const [route, setRoute] = useState<[number, number][]>([]);
+  const [gpsStatus, setGpsStatus] = useState<string>('GPS ready · waiting to start');
   const [gpsError, setGpsError] = useState<string>('');
+  const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
   const [savedToast, setSavedToast] = useState<string>('');
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const polylineRef = useRef<L.Polyline | null>(null);
   const markerRef = useRef<L.CircleMarker | null>(null);
+  const startMarkerRef = useRef<L.CircleMarker | null>(null);
   const watchIdRef = useRef<number | null>(null);
+  const routeRef = useRef<[number, number][]>([]);
+  const lastAcceptedRef = useRef<{ point: [number, number]; timestamp: number } | null>(null);
+
+  const stopGpsWatch = () => {
+    if (watchIdRef.current !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(watchIdRef.current);
+      watchIdRef.current = null;
+    }
+  };
 
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
     const map = L.map(mapContainerRef.current, {
       center: DEFAULT_DEMO_ROUTE[0],
-      zoom: 15,
+      zoom: 14,
       zoomControl: true,
     });
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -92,132 +103,159 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
       maxZoom: 19,
     }).addTo(map);
 
-    const poly = L.polyline(DEFAULT_DEMO_ROUTE, {
+    const poly = L.polyline([], {
       color: '#6B4EFF',
       weight: 5,
-      opacity: 0.9,
+      opacity: 0.95,
+      lineJoin: 'round',
     }).addTo(map);
-
+    const currentMarker = L.circleMarker(DEFAULT_DEMO_ROUTE[0], {
+      radius: 8,
+      color: '#FFFFFF',
+      weight: 3,
+      fillColor: '#2563EB',
+      fillOpacity: 1,
+    });
     const startMarker = L.circleMarker(DEFAULT_DEMO_ROUTE[0], {
       radius: 7,
       color: '#FFFFFF',
       weight: 3,
       fillColor: '#18A558',
       fillOpacity: 1,
-    }).addTo(map);
-
-    map.fitBounds(poly.getBounds(), { padding: [28, 28] });
+    });
 
     mapRef.current = map;
     polylineRef.current = poly;
-    markerRef.current = startMarker;
+    markerRef.current = currentMarker;
+    startMarkerRef.current = startMarker;
 
     return () => {
-      if (watchIdRef.current !== null && navigator.geolocation) {
-        navigator.geolocation.clearWatch(watchIdRef.current);
-      }
+      stopGpsWatch();
       map.remove();
       mapRef.current = null;
     };
   }, []);
 
   useEffect(() => {
-    if (polylineRef.current && route.length > 0) {
-      polylineRef.current.setLatLngs(route);
-      if (markerRef.current) {
-        markerRef.current.setLatLng(route[route.length - 1]);
-      }
-      if (mapRef.current && route.length > 1) {
-        mapRef.current.panTo(route[route.length - 1], { animate: true });
+    if (!polylineRef.current) return;
+    polylineRef.current.setLatLngs(route);
+    if (route.length) {
+      const latest = route[route.length - 1];
+      markerRef.current?.setLatLng(latest);
+      if (mapRef.current) {
+        if (!mapRef.current.hasLayer(markerRef.current!)) markerRef.current?.addTo(mapRef.current);
+        if (route.length === 1) {
+          startMarkerRef.current?.setLatLng(route[0]).addTo(mapRef.current!);
+          mapRef.current.setView(latest, 17, { animate: true });
+        } else {
+          mapRef.current.panTo(latest, { animate: true });
+        }
       }
     }
   }, [route]);
 
   useEffect(() => {
     if (trackingState !== 'active') return;
-    const timer = window.setInterval(() => {
-      setElapsedSec((prev) => prev + 1);
-    }, 1000);
-    return () => clearInterval(timer);
+    const timer = window.setInterval(() => setElapsedSec((prev) => prev + 1), 1000);
+    return () => window.clearInterval(timer);
   }, [trackingState]);
 
-  const startTracking = (useDemoSimulation = false) => {
+  const startTracking = () => {
     setGpsError('');
     setSavedToast('');
-    if (trackingState === 'idle') {
-      setElapsedSec(0);
-      setDistanceKm(0);
-      setRoute(useDemoSimulation ? [DEFAULT_DEMO_ROUTE[0]] : []);
-    }
-    setTrackingState('active');
 
-    if (useDemoSimulation || !navigator.geolocation) {
-      setGpsStatus('Simulated route preview active');
-      let stepIdx = 1;
-      const simTimer = window.setInterval(() => {
-        if (stepIdx >= DEFAULT_DEMO_ROUTE.length) {
-          clearInterval(simTimer);
-          return;
-        }
-        const nextPt = DEFAULT_DEMO_ROUTE[stepIdx];
-        setRoute((prev) => {
-          const prevPt = prev[prev.length - 1];
-          if (prevPt) {
-            setDistanceKm((d) => Number((d + haversineKm(prevPt, nextPt)).toFixed(2)));
-          }
-          return [...prev, nextPt];
-        });
-        stepIdx += 1;
-      }, 1500);
-      watchIdRef.current = simTimer as unknown as number;
+    if (!navigator.geolocation) {
+      setGpsError('This browser does not support GPS location. Open THRIVE on a phone browser with location enabled.');
+      setGpsStatus('GPS not supported');
       return;
     }
+    if (!window.isSecureContext && window.location.hostname !== 'localhost') {
+      setGpsError('Live GPS requires HTTPS. Open the deployed THRIVE app over HTTPS, or use localhost for development.');
+      setGpsStatus('Secure connection required');
+      return;
+    }
+    if (watchIdRef.current !== null) return;
 
-    setGpsStatus('Live GPS watching…');
+    if (trackingState === 'idle') {
+      routeRef.current = [];
+      lastAcceptedRef.current = null;
+      setRoute([]);
+      setElapsedSec(0);
+      setDistanceKm(0);
+      setGpsAccuracy(null);
+    }
+
+    setGpsStatus('Requesting precise location permission…');
     watchIdRef.current = navigator.geolocation.watchPosition(
-      (pos) => {
-        const nextPt: [number, number] = [pos.coords.latitude, pos.coords.longitude];
-        setRoute((prev) => {
-          const last = prev[prev.length - 1];
-          if (last) {
-            const delta = haversineKm(last, nextPt);
-            if (delta > 0.005) {
-              setDistanceKm((d) => Number((d + delta).toFixed(2)));
-            }
-          }
-          return [...prev, nextPt];
-        });
+      (position) => {
+        const accuracy = position.coords.accuracy;
+        setGpsAccuracy(Math.round(accuracy));
+        if (accuracy > 35) {
+          setGpsStatus(`GPS signal weak · accuracy ±${Math.round(accuracy)} m`);
+          return;
+        }
+
+        const nextPoint: [number, number] = [
+          position.coords.latitude,
+          position.coords.longitude,
+        ];
+        const timestamp = position.timestamp || Date.now();
+        const previous = lastAcceptedRef.current;
+
+        if (previous) {
+          const deltaKm = haversineKm(previous.point, nextPoint);
+          const elapsedMs = Math.max(1, timestamp - previous.timestamp);
+          const speedMps = (deltaKm * 1000000) / elapsedMs;
+          const maxSpeed = activityType === 'cycling' ? 30 : 12;
+          // Reject GPS drift and impossible jumps; ignore tiny stationary jitter.
+          if (speedMps > maxSpeed || deltaKm < 0.003) return;
+          setDistanceKm((current) => Number((current + deltaKm).toFixed(3)));
+        } else {
+          startMarkerRef.current?.setLatLng(nextPoint);
+        }
+
+        lastAcceptedRef.current = { point: nextPoint, timestamp };
+        routeRef.current = [...routeRef.current, nextPoint];
+        setRoute(routeRef.current);
+        setTrackingState('active');
+        setGpsStatus(`Live GPS · accuracy ±${Math.round(accuracy)} m`);
       },
-      (err) => {
-        setGpsError(
-          err.code === 1
-            ? 'Location permission denied. You can preview with Simulated Route or allow location access.'
-            : 'GPS signal unavailable indoors. Try Simulated Route preview.',
-        );
+      (error) => {
+        const message =
+          error.code === 1
+            ? 'Location permission was denied. Allow location access for this site in your browser settings.'
+            : error.code === 2
+              ? 'Your device cannot get a GPS fix. Move outdoors and check that Location Services are enabled.'
+              : 'GPS timed out. Keep the app open and try again in an area with a clearer sky.';
+        setGpsError(message);
         setGpsStatus('GPS unavailable');
+        stopGpsWatch();
+        if (routeRef.current.length === 0) setTrackingState('idle');
       },
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 },
     );
+    setTrackingState('active');
+    setGpsStatus('Waiting for GPS fix…');
   };
 
   const pauseTracking = () => {
+    stopGpsWatch();
     setTrackingState('paused');
-    if (watchIdRef.current !== null) {
-      if (navigator.geolocation && gpsStatus.includes('Live')) {
-        navigator.geolocation.clearWatch(watchIdRef.current);
-      } else {
-        clearInterval(watchIdRef.current);
-      }
-      watchIdRef.current = null;
-    }
-    setGpsStatus('Paused');
+    setGpsStatus('Paused · route saved in this session');
   };
 
   const endAndSaveWorkout = () => {
-    pauseTracking();
-    const finalDist = Math.max(0.1, distanceKm || 1.25);
-    const finalDur = Math.max(60, elapsedSec || 420);
-    const avgPace = Math.round(finalDur / finalDist);
+    stopGpsWatch();
+    if (routeRef.current.length < 2 || distanceKm <= 0) {
+      setGpsError('Not enough GPS movement to save this activity yet. Walk or run a little farther before ending.');
+      setGpsStatus('Waiting for a valid GPS route');
+      setTrackingState(routeRef.current.length ? 'paused' : 'idle');
+      return;
+    }
+
+    const finalDist = distanceKm;
+    const finalDur = elapsedSec;
+    const avgPace = finalDist > 0 ? Math.round(finalDur / finalDist) : 0;
     const calFactor = activityType === 'running' ? 62 : activityType === 'cycling' ? 32 : 46;
     const caloriesKcal = Math.round(finalDist * calFactor);
     const steps = activityType === 'cycling' ? 0 : Math.round(finalDist * 1240);
@@ -232,13 +270,18 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
       avgPaceSecPerKm: avgPace,
       caloriesKcal,
       steps,
-      route: route.length ? route : DEFAULT_DEMO_ROUTE.slice(0, 4),
+      route: routeRef.current.slice(),
     };
     onSaveActivity(record);
+    routeRef.current = [];
+    lastAcceptedRef.current = null;
     setTrackingState('idle');
-    setGpsStatus('Session saved');
-    setSavedToast(`Saved ${record.distanceKm} km ${record.type} (${record.caloriesKcal} kcal).`);
-    window.setTimeout(() => setSavedToast(''), 4000);
+    setRoute([]);
+    setElapsedSec(0);
+    setDistanceKm(0);
+    setGpsStatus('Activity saved · ready for your next session');
+    setSavedToast(`Saved ${record.distanceKm} km ${record.type} with GPS route.`);
+    window.setTimeout(() => setSavedToast(''), 5000);
   };
 
   const currentPaceSec = distanceKm > 0.02 ? elapsedSec / distanceKm : 0;
@@ -289,7 +332,7 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
       <div className="flex items-start gap-2.5 px-4 py-2.5 rounded-2xl bg-white/80 border border-[#E6DDFB] text-xs text-[#5B507A]">
         <Navigation className="w-4 h-4 text-[#6B4EFF] shrink-0 mt-0.5" />
         <span>
-          {gpsStatus}. Note: browser-based GPS tracking may pause if the browser tab is suspended or closed.
+          {gpsStatus}{gpsAccuracy !== null ? ` · ±${gpsAccuracy} m` : ''}. Keep this screen open while recording; phone browsers may pause GPS in the background.
         </span>
       </div>
 
@@ -363,22 +406,16 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5">
                 <button
                   type="button"
-                  onClick={() => startTracking(false)}
+                  onClick={startTracking}
                   className="inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#6B4EFF] text-white text-sm font-semibold hover:bg-[#5A3EE8] cursor-pointer"
                 >
                   <Play className="w-4 h-4" />
                   {trackingState === 'paused' ? 'Resume GPS' : 'Start GPS'}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => startTracking(true)}
-                  className="inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#ECE7FF] text-[#4E31E0] text-xs font-semibold hover:bg-[#E1D8FF] cursor-pointer"
-                >
-                  Preview Route
-                </button>
+
               </div>
             )}
           </div>
