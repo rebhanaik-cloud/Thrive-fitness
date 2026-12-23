@@ -100,6 +100,12 @@ const chatSchema = z.object({
   context: z
     .object({
       firstName: z.string().max(40),
+      age: z.number().min(10).max(120).optional(),
+      gender: z.enum(['male', 'female']).optional(),
+      weightKg: z.number().min(25).max(300).optional(),
+      heightCm: z.number().min(80).max(260).optional(),
+      goals: z.array(z.string().max(80)).max(10).optional(),
+      experience: z.enum(['beginner', 'intermediate', 'advanced']).optional(),
       caloriesKcal: z.number().min(0).max(20000),
       steps: z.number().min(0).max(200000),
       activeMinutes: z.number().min(0).max(1440),
@@ -111,9 +117,10 @@ const chatSchema = z.object({
       proteinG: z.number().min(0).max(1000),
       completedHabits: z.number().min(0).max(50),
       totalHabits: z.number().min(0).max(50),
-      latestWeightKg: z.number().min(20).max(300),
+      latestWeightKg: z.number().min(20).max(300).optional(),
     })
     .optional(),
+  history: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().max(900) })).max(10).optional(),
 });
 
 const foodEstimateSchema = z
@@ -185,7 +192,7 @@ app.post('/api/ai/chat', aiRateLimiter, async (req, res) => {
     return;
   }
 
-  const { message, useUserContext, context } = parsed.data;
+  const { message, useUserContext, context, history = [] } = parsed.data;
   let metricsBlock = 'User chose not to share live fitness stats for this prompt.';
   if (useUserContext && context) {
     const goalCompletionPct = Math.min(
@@ -199,7 +206,13 @@ app.post('/api/ai/chat', aiRateLimiter, async (req, res) => {
       `Running/Activity Distance: ${context.totalDistanceKm.toFixed(1)} km`,
       `Nutrition Today: ${context.nutritionCalories} kcal, ${context.proteinG} g protein`,
       `Habits Completed: ${context.completedHabits}/${context.totalHabits}`,
-      `Latest Weight: ${context.latestWeightKg.toFixed(1)} kg`,
+      ...(context.age ? [`Age: ${context.age}`] : []),
+      ...(context.gender ? [`Gender: ${context.gender}`] : []),
+      ...(context.weightKg ? [`Current weight: ${context.weightKg.toFixed(1)} kg`] : []),
+      ...(context.heightCm ? [`Height: ${context.heightCm} cm`] : []),
+      ...(context.goals?.length ? [`Personal goals: ${context.goals.join(', ')}`] : []),
+      ...(context.experience ? [`Fitness experience: ${context.experience}`] : []),
+      ...(context.latestWeightKg ? [`Latest logged weight: ${context.latestWeightKg.toFixed(1)} kg`] : []),
     ].join('\n');
   }
 
@@ -207,8 +220,8 @@ app.post('/api/ai/chat', aiRateLimiter, async (req, res) => {
     const interaction = await ai.interactions.create({
       model: 'gemini-helium',
       system_instruction:
-        'You are THRIVE, a calm, encouraging, science-grounded fitness and wellness coach. Reply concisely (3-5 clean lines or a compact numbered plan). Never calculate totals yourself—only reference the pre-calculated stats provided. Safety boundary: do not diagnose diseases, prescribe medical diets, or replace healthcare professionals; briefly note when a user should consult a clinician.',
-      input: `Server-verified fitness snapshot:\n${metricsBlock}\n\nUser question: ${message}`,
+        'You are THRIVE, the user’s personal mental-wellbeing and fitness coach. Support both emotional well-being and physical fitness equally, and connect them thoughtfully when relevant (for example, stress, motivation, rest, recovery, sustainable exercise and confidence). Be warm, attentive, non-judgmental and genuinely conversational. Remember and use the supplied recent conversation history so the user does not need to repeat themselves. Personalize advice using the member profile, goals, fitness experience and current metrics only when context sharing is enabled. Ask one focused follow-up question when important details are missing. For workouts, adapt intensity to experience, goals, energy and recovery; include warm-up, realistic sets/reps or duration, and rest where useful. For mental well-being, validate feelings and offer practical, manageable coping steps without pretending to provide therapy. Never shame, diagnose, prescribe medical diets, encourage extreme restriction or exercise through pain, or replace healthcare professionals. For severe symptoms or immediate safety concerns, encourage prompt professional or emergency support. Reply in clear, concise, helpful language, usually 3-6 short lines. Never invent personal stats or claim to know information not provided.',
+      input: `Personal context (only shared with permission):\n${metricsBlock}\n\nRecent conversation:\n${history.map((item) => `${item.role}: ${item.content}`).join('\\n')}\n\nCurrent user message: ${message}`,
       generation_config: { thinking_level: 'low' },
       store: false,
     });
