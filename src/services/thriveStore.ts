@@ -459,10 +459,12 @@ export async function syncProfile(uid: string, profile: UserProfile): Promise<vo
   const ownerId = safeId(uid);
   const path = `users/${ownerId}`;
   try {
-    // Merge-write instead of updateDoc: onboarding must also work when the root
-    // profile document was never created (for example, after an interrupted signup).
-    // Existing account fields not listed here remain untouched.
-    await setDoc(doc(db, 'users', ownerId), {
+    // Merge-write so onboarding can recover if account initialization was interrupted.
+    // Preserve createdAt on existing profiles; initialize it for missing profiles.
+    const profileRef = doc(db, 'users', ownerId);
+    const existingProfile = await getDoc(profileRef);
+    await setDoc(profileRef, {
+      createdAt: existingProfile.exists() ? existingProfile.data().createdAt : serverTimestamp(),
       ownerId,
       displayName: str(profile.displayName, 80) || 'Thrive Member',
       firstName: str(profile.firstName, 40) || 'Member',
