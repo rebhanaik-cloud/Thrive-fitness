@@ -372,7 +372,7 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
             <button type="button" onClick={() => setMapMode('google')} className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold ${mapMode === 'google' ? 'bg-[#6B4EFF] text-white' : 'text-[#5B507A]'}`}><MapIcon className="mr-1 inline h-3 w-3"/>Google Maps</button>
           </div>
           <div ref={mapContainerRef} className={`w-full h-full min-h-[340px] z-0 ${mapMode === 'leaflet' ? 'block' : 'hidden'}`} />
-          {mapMode === 'google' && <GoogleRouteMap route={route} layer={googleLayer} onLayerChange={setGoogleLayer} height={340} />}
+          {mapMode === 'google' && <GoogleRouteMap route={route} layer={googleLayer} onLayerChange={setGoogleLayer} onUnavailable={() => setMapMode('leaflet')} height={340} />}
         </div>
 
         <div className="lg:col-span-5 thrive-card rounded-[26px] p-5 flex flex-col justify-between gap-5">
