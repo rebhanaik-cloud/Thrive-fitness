@@ -12,6 +12,8 @@ import {
   limit,
   serverTimestamp,
   Timestamp,
+  type QuerySnapshot,
+  type DocumentData,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import {
@@ -117,37 +119,37 @@ export async function loadCloudState(
       }),
       getDocs(
         query(collection(db, 'users', ownerId, 'planItems'), where('ownerId', '==', ownerId), limit(30)),
-      ).catch((e) => { console.error('Could not load planItems; continuing with an empty list.', e); return { docs: [] } as any; }),
+      ).catch((e) => { console.error('Could not load planItems; continuing with an empty list.', e); return { docs: [] } as unknown as QuerySnapshot<DocumentData>; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'activities'), where('ownerId', '==', ownerId), limit(30)),
-      ).catch((e) => { console.error('Could not load activities; continuing with an empty list.', e); return { docs: [] } as any; }),
+      ).catch((e) => { console.error('Could not load activities; continuing with an empty list.', e); return { docs: [] } as unknown as QuerySnapshot<DocumentData>; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'customWorkouts'), where('ownerId', '==', ownerId), limit(25)),
-      ).catch((e) => { console.error('Could not load customWorkouts; continuing with an empty list.', e); return { docs: [] } as any; }),
+      ).catch((e) => { console.error('Could not load customWorkouts; continuing with an empty list.', e); return { docs: [] } as unknown as QuerySnapshot<DocumentData>; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'meals'), where('ownerId', '==', ownerId), limit(40)),
-      ).catch((e) => { console.error('Could not load meals; continuing with an empty list.', e); return { docs: [] } as any; }),
+      ).catch((e) => { console.error('Could not load meals; continuing with an empty list.', e); return { docs: [] } as unknown as QuerySnapshot<DocumentData>; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'habits'), where('ownerId', '==', ownerId), limit(30)),
-      ).catch((e) => { console.error('Could not load habits; continuing with an empty list.', e); return { docs: [] } as any; }),
+      ).catch((e) => { console.error('Could not load habits; continuing with an empty list.', e); return { docs: [] } as unknown as QuerySnapshot<DocumentData>; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'sleepLogs'), where('ownerId', '==', ownerId), limit(14)),
-      ).catch((e) => { console.error('Could not load sleepLogs; continuing with an empty list.', e); return { docs: [] } as any; }),
+      ).catch((e) => { console.error('Could not load sleepLogs; continuing with an empty list.', e); return { docs: [] } as unknown as QuerySnapshot<DocumentData>; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'weightEntries'), where('ownerId', '==', ownerId), limit(30)),
-      ).catch((e) => { console.error('Could not load weightEntries; continuing with an empty list.', e); return { docs: [] } as any; }),
+      ).catch((e) => { console.error('Could not load weightEntries; continuing with an empty list.', e); return { docs: [] } as unknown as QuerySnapshot<DocumentData>; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'aiMessages'), where('ownerId', '==', ownerId), limit(40)),
-      ).catch((e) => { console.error('Could not load aiMessages; continuing with an empty list.', e); return { docs: [] } as any; }),
+      ).catch((e) => { console.error('Could not load aiMessages; continuing with an empty list.', e); return { docs: [] } as unknown as QuerySnapshot<DocumentData>; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'challenges'), where('ownerId', '==', ownerId), limit(20)),
-      ).catch((e) => { console.error('Could not load challenges; continuing with an empty list.', e); return { docs: [] } as any; }),
+      ).catch((e) => { console.error('Could not load challenges; continuing with an empty list.', e); return { docs: [] } as unknown as QuerySnapshot<DocumentData>; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'communityPosts'), where('ownerId', '==', ownerId), limit(30)),
-      ).catch((e) => { console.error('Could not load communityPosts; continuing with an empty list.', e); return { docs: [] } as any; }),
+      ).catch((e) => { console.error('Could not load communityPosts; continuing with an empty list.', e); return { docs: [] } as unknown as QuerySnapshot<DocumentData>; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'notifications'), where('ownerId', '==', ownerId), limit(20)),
-      ).catch((e) => { console.error('Could not load notifications; continuing with an empty list.', e); return { docs: [] } as any; }),
+      ).catch((e) => { console.error('Could not load notifications; continuing with an empty list.', e); return { docs: [] } as unknown as QuerySnapshot<DocumentData>; }),
     ]);
 
     const profile: UserProfile = {
