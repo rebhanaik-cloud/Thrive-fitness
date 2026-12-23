@@ -98,7 +98,7 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
     const map = L.map(mapContainerRef.current, {
-      center: DEFAULT_DEMO_ROUTE[0],
+      center: [13.133408, 77.567568] as [number, number],
       zoom: 14,
       zoomControl: true,
     });
@@ -120,14 +120,14 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
       opacity: 0.95,
       lineJoin: 'round',
     }).addTo(map);
-    const currentMarker = L.circleMarker(DEFAULT_DEMO_ROUTE[0], {
+    const currentMarker = L.circleMarker(${center}, {
       radius: 8,
       color: '#FFFFFF',
       weight: 3,
       fillColor: '#2563EB',
       fillOpacity: 1,
     });
-    const startMarker = L.circleMarker(DEFAULT_DEMO_ROUTE[0], {
+    const startMarker = L.circleMarker(${center}, {
       radius: 7,
       color: '#FFFFFF',
       weight: 3,
