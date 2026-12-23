@@ -111,42 +111,43 @@ export async function loadCloudState(
       postSnap,
       notifSnap,
     ] = await Promise.all([
-      getDoc(doc(db, 'users', ownerId, 'dailyLogs', todayKey)).catch((e) =>
-        handleFirestoreError(e, OperationType.GET, `users/${ownerId}/dailyLogs/${todayKey}`),
-      ),
+      getDoc(doc(db, 'users', ownerId, 'dailyLogs', todayKey)).catch((e) => {
+        console.error('Could not load daily metrics; continuing with empty metrics.', e);
+        return null;
+      }),
       getDocs(
         query(collection(db, 'users', ownerId, 'planItems'), where('ownerId', '==', ownerId), limit(30)),
-      ).catch((e) => handleFirestoreError(e, OperationType.LIST, `users/${ownerId}/planItems`)),
+      ).catch((e) => { console.error('Could not load planItems; continuing with an empty list.', e); return { docs: [] } as any; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'activities'), where('ownerId', '==', ownerId), limit(30)),
-      ).catch((e) => handleFirestoreError(e, OperationType.LIST, `users/${ownerId}/activities`)),
+      ).catch((e) => { console.error('Could not load activities; continuing with an empty list.', e); return { docs: [] } as any; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'customWorkouts'), where('ownerId', '==', ownerId), limit(25)),
-      ).catch((e) => handleFirestoreError(e, OperationType.LIST, `users/${ownerId}/customWorkouts`)),
+      ).catch((e) => { console.error('Could not load customWorkouts; continuing with an empty list.', e); return { docs: [] } as any; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'meals'), where('ownerId', '==', ownerId), limit(40)),
-      ).catch((e) => handleFirestoreError(e, OperationType.LIST, `users/${ownerId}/meals`)),
+      ).catch((e) => { console.error('Could not load meals; continuing with an empty list.', e); return { docs: [] } as any; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'habits'), where('ownerId', '==', ownerId), limit(30)),
-      ).catch((e) => handleFirestoreError(e, OperationType.LIST, `users/${ownerId}/habits`)),
+      ).catch((e) => { console.error('Could not load habits; continuing with an empty list.', e); return { docs: [] } as any; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'sleepLogs'), where('ownerId', '==', ownerId), limit(14)),
-      ).catch((e) => handleFirestoreError(e, OperationType.LIST, `users/${ownerId}/sleepLogs`)),
+      ).catch((e) => { console.error('Could not load sleepLogs; continuing with an empty list.', e); return { docs: [] } as any; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'weightEntries'), where('ownerId', '==', ownerId), limit(30)),
-      ).catch((e) => handleFirestoreError(e, OperationType.LIST, `users/${ownerId}/weightEntries`)),
+      ).catch((e) => { console.error('Could not load weightEntries; continuing with an empty list.', e); return { docs: [] } as any; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'aiMessages'), where('ownerId', '==', ownerId), limit(40)),
-      ).catch((e) => handleFirestoreError(e, OperationType.LIST, `users/${ownerId}/aiMessages`)),
+      ).catch((e) => { console.error('Could not load aiMessages; continuing with an empty list.', e); return { docs: [] } as any; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'challenges'), where('ownerId', '==', ownerId), limit(20)),
-      ).catch((e) => handleFirestoreError(e, OperationType.LIST, `users/${ownerId}/challenges`)),
+      ).catch((e) => { console.error('Could not load challenges; continuing with an empty list.', e); return { docs: [] } as any; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'communityPosts'), where('ownerId', '==', ownerId), limit(30)),
-      ).catch((e) => handleFirestoreError(e, OperationType.LIST, `users/${ownerId}/communityPosts`)),
+      ).catch((e) => { console.error('Could not load communityPosts; continuing with an empty list.', e); return { docs: [] } as any; }),
       getDocs(
         query(collection(db, 'users', ownerId, 'notifications'), where('ownerId', '==', ownerId), limit(20)),
-      ).catch((e) => handleFirestoreError(e, OperationType.LIST, `users/${ownerId}/notifications`)),
+      ).catch((e) => { console.error('Could not load notifications; continuing with an empty list.', e); return { docs: [] } as any; }),
     ]);
 
     const profile: UserProfile = {
@@ -188,7 +189,7 @@ export async function loadCloudState(
       stressors: Array.isArray(p.stressors) ? strArray(p.stressors as string[], 10, 80) : [],
     };
 
-    const metrics: DailyMetrics = dailySnap.exists()
+    const metrics: DailyMetrics = dailySnap?.exists()
       ? {
           dateKey: todayKey,
           caloriesKcal: Number(dailySnap.data().caloriesKcal ?? 0),
