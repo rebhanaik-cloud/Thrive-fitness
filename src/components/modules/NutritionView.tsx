@@ -124,20 +124,45 @@ export const NutritionView: React.FC<NutritionViewProps> = ({
   };
 
   const handleAiEstimate = async () => {
-    if (!aiDesc.trim()) return;
+    const description = aiDesc.trim();
+    if (!description) return;
     setAiLoading(true);
     setAiError('');
     setAiNote('');
+
+    // Return instantly for foods already in THRIVE's local nutrition catalog.
+    // Only send unfamiliar meals to Gemini, avoiding a network round-trip for common items.
+    const normalizeFood = (value: string) =>
+      value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const query = normalizeFood(description);
+    const quickMatch = FOOD_CATALOG.find((food) => {
+      const catalogName = normalizeFood(food.name);
+      return query === catalogName || catalogName === query;
+    });
+
+    if (quickMatch) {
+      setManualName(quickMatch.name);
+      setManualServing(quickMatch.serving);
+      setManualQty('1');
+      setManualCal(String(quickMatch.calories));
+      setManualProt(String(quickMatch.proteinG));
+      setManualCarbs(String(quickMatch.carbsG));
+      setManualFat(String(quickMatch.fatG));
+      setAiNote('Instant estimate from THRIVE food database. Values are approximate and editable.');
+      setAiLoading(false);
+      return;
+    }
+
     try {
       const res = await fetch('/api/ai/food-estimate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ description: aiDesc.trim() }),
+        body: JSON.stringify({ description }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Could not estimate meal.');
       const est = data.estimate;
-      setManualName(String(est.name || aiDesc.trim()));
+      setManualName(String(est.name || description));
       setManualServing(String(est.serving || '1 estimated serving'));
       setManualQty('1');
       setManualCal(String(Math.round(Number(est.calories) || 0)));
