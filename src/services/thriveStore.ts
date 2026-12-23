@@ -457,10 +457,16 @@ export async function initializeCloudAccount(state: ThriveAppState): Promise<voi
 
 export async function syncProfile(uid: string, profile: UserProfile): Promise<void> {
   const ownerId = safeId(uid);
+  const path = `users/${ownerId}`;
   try {
-    await updateDoc(doc(db, 'users', ownerId), {
-      displayName: str(profile.displayName, 80),
-      firstName: str(profile.firstName, 40),
+    // Merge-write instead of updateDoc: onboarding must also work when the root
+    // profile document was never created (for example, after an interrupted signup).
+    // Existing account fields not listed here remain untouched.
+    await setDoc(doc(db, 'users', ownerId), {
+      ownerId,
+      displayName: str(profile.displayName, 80) || 'Thrive Member',
+      firstName: str(profile.firstName, 40) || 'Member',
+      email: str(profile.email, 160),
       photoUrl: str(profile.photoUrl, 500),
       age: profile.age ? clamp(profile.age, 10, 120) : null,
       gender: profile.gender ?? null,
@@ -487,9 +493,9 @@ export async function syncProfile(uid: string, profile: UserProfile): Promise<vo
       studyHours: str(profile.studyHours || '', 40),
       stressors: strArray(profile.stressors, 10, 80),
       updatedAt: serverTimestamp(),
-    });
+    }, { merge: true });
   } catch (err) {
-    handleFirestoreError(err, OperationType.UPDATE, `users/${ownerId}`);
+    handleFirestoreError(err, OperationType.WRITE, path);
   }
 }
 
