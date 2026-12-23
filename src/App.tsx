@@ -45,6 +45,7 @@ import { NutritionView } from './components/modules/NutritionView';
 import { AcademicBalanceView } from './components/modules/AcademicBalanceView';
 import { FocusStudyView } from './components/modules/FocusStudyView';
 import { AiCoachView } from './components/modules/AiCoachView';
+import { MentalHealthView } from './components/modules/MentalHealthView';
 import { ChallengesView } from './components/modules/ChallengesView';
 import { AnalyticsView } from './components/modules/AnalyticsView';
 import { CommunityView } from './components/modules/CommunityView';
@@ -793,6 +794,10 @@ function ThriveShell() {
             {activeModule === 'academic-balance' && <AcademicBalanceView />}
 
             {activeModule === 'focus-study' && <FocusStudyView />}
+
+            {activeModule === 'mental-health' && (
+              <MentalHealthView userId={authUser?.uid || 'guest'} onOpenCoach={() => setActiveModule('ai-coach')} />
+            )}
 
             {activeModule === 'period-tracker' && state.profile.gender === 'female' && (
               <PeriodTrackerView profile={state.profile} />
