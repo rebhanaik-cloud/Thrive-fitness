@@ -142,6 +142,10 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
   }, []);
 
   useEffect(() => {
+    if (mapMode === 'leaflet') mapRef.current?.invalidateSize();
+  }, [mapMode]);
+
+  useEffect(() => {
     if (!polylineRef.current) return;
     polylineRef.current.setLatLngs(route);
     if (route.length) {
