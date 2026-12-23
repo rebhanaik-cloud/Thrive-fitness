@@ -32,6 +32,7 @@ export const NAV_MODULES: NavModuleConfig[] = [
   { id: 'nutrition', label: 'Nutrition & Habits' },
   { id: 'academic-balance', label: 'Academic Balance' },
   { id: 'focus-study', label: 'Focus & Study Zone' },
+  { id: 'mental-health', label: 'Mental Well-being' },
   { id: 'ai-coach', label: 'AI Coach' },
   { id: 'challenges', label: 'Challenges & Community' },
   { id: 'analytics', label: 'Progress & Analytics' },
