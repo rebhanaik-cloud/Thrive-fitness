@@ -796,7 +796,7 @@ function ThriveShell() {
             {activeModule === 'focus-study' && <FocusStudyView />}
 
             {activeModule === 'mental-health' && (
-              <MentalHealthView userId={authUser?.uid || 'guest'} onOpenCoach={() => setActiveModule('ai-coach')} />
+              <MentalHealthView key={authUser?.uid || 'guest'} userId={authUser?.uid || 'guest'} onOpenCoach={() => setActiveModule('ai-coach')} />
             )}
 
             {activeModule === 'period-tracker' && state.profile.gender === 'female' && (
