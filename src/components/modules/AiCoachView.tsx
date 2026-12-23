@@ -31,6 +31,7 @@ export const AiCoachView:React.FC<Props>=({state,onAddAiMessage,onToggleDataPerm
   const detected=detectCoachTopic(message,topic==='general'?undefined:topic).topic;setTopic(detected);
   const userMsg:AiChatMessage={id:`ai-u-${Date.now()}`,role:'user',content:message,createdAt:new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};onAddAiMessage(userMsg);setSending(true);
   let reply='';let finalTopic=detected;let fallback=false;
+  if(detected==='crisis-safety'){const urgent=generateLocalCoachReply(message,state,[],detected);const urgentMsg:AiChatMessage={id:`ai-a-${Date.now()}`,role:'assistant',content:urgent.reply,createdAt:new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};setTopic('crisis-safety');setFollowUps(urgent.followUps);onAddAiMessage(urgentMsg);setSending(false);if(autoSpeak||handsFree)speak(urgent.reply,'calm');return;}
   try{
    const totalDistanceKm=state.activities.reduce((sum,a)=>sum+a.distanceKm,0);
    const nutritionCalories=state.meals.reduce((sum,m)=>sum+m.calories,0);
