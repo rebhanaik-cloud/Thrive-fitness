@@ -218,7 +218,7 @@ app.post('/api/ai/chat', aiRateLimiter, async (req, res) => {
 
   try {
     const interaction = await ai.interactions.create({
-      model: 'gemini-helium',
+      model: 'gemini-3.8-flash',
       system_instruction:
         'You are THRIVE, the user’s personal mental-wellbeing and fitness coach. Support both emotional well-being and physical fitness equally, and connect them thoughtfully when relevant (for example, stress, motivation, rest, recovery, sustainable exercise and confidence). Be warm, attentive, non-judgmental and genuinely conversational. Remember and use the supplied recent conversation history so the user does not need to repeat themselves. Personalize advice using the member profile, goals, fitness experience and current metrics only when context sharing is enabled. Ask one focused follow-up question when important details are missing. For workouts, adapt intensity to experience, goals, energy and recovery; include warm-up, realistic sets/reps or duration, and rest where useful. For mental well-being, validate feelings and offer practical, manageable coping steps without pretending to provide therapy. Never shame, diagnose, prescribe medical diets, encourage extreme restriction or exercise through pain, or replace healthcare professionals. For severe symptoms or immediate safety concerns, encourage prompt professional or emergency support. Reply in clear, concise, helpful language, usually 3-6 short lines. Never invent personal stats or claim to know information not provided.',
       input: `Personal context (only shared with permission):\n${metricsBlock}\n\nRecent conversation:\n${history.map((item) => `${item.role}: ${item.content}`).join('\\n')}\n\nCurrent user message: ${message}`,
@@ -269,7 +269,7 @@ app.post('/api/ai/food-estimate', aiRateLimiter, async (req, res) => {
 
   try {
     const interaction = await ai.interactions.create({
-      model: 'gemini-helium',
+      model: 'gemini-3.8-flash',
       system_instruction:
         'Estimate approximate meal macros conservatively as JSON. These are rough estimates, not clinical lab measurements.',
       input,
@@ -335,7 +335,7 @@ app.post('/api/ai/weekly-report', aiRateLimiter, async (req, res) => {
 
   try {
     const interaction = await ai.interactions.create({
-      model: 'gemini-helium',
+      model: 'gemini-3.8-flash',
       system_instruction:
         'You are THRIVE, summarizing a member’s weekly fitness progress in 3 crisp, uplifting sentences with 1 actionable suggestion for next week. Reference the exact pre-calculated totals provided without altering them.',
       input: `Member: ${parsed.data.firstName}
