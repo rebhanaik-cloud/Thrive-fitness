@@ -120,14 +120,14 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
       opacity: 0.95,
       lineJoin: 'round',
     }).addTo(map);
-    const currentMarker = L.circleMarker(${center}, {
+    const currentMarker = L.circleMarker([13.133408, 77.567568], {
       radius: 8,
       color: '#FFFFFF',
       weight: 3,
       fillColor: '#2563EB',
       fillOpacity: 1,
     });
-    const startMarker = L.circleMarker(${center}, {
+    const startMarker = L.circleMarker([13.133408, 77.567568], {
       radius: 7,
       color: '#FFFFFF',
       weight: 3,
