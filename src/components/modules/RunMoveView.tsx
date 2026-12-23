@@ -102,11 +102,23 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
       zoom: 14,
       zoomControl: true,
     });
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+
+    // Use OSM first, then switch to Carto if the tile server is unreachable.
+    let usingFallbackTiles = false;
+    const primaryTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19,
       crossOrigin: true,
     }).addTo(map);
+    primaryTiles.once('tileerror', () => {
+      if (usingFallbackTiles || !mapRef.current) return;
+      usingFallbackTiles = true;
+      map.removeLayer(primaryTiles);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+        maxZoom: 20,
+      }).addTo(map);
+    });
 
     const poly = L.polyline([], {
       color: '#6B4EFF',
@@ -134,7 +146,17 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
     markerRef.current = currentMarker;
     startMarkerRef.current = startMarker;
 
+    // Leaflet needs a size refresh after its parent becomes visible or finishes layout.
+    const refreshMapSize = () => map.invalidateSize({ pan: false });
+    const resizeObserver = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(refreshMapSize)
+      : null;
+    if (resizeObserver && mapContainerRef.current) resizeObserver.observe(mapContainerRef.current);
+    const resizeTimer = window.setTimeout(refreshMapSize, 250);
+
     return () => {
+      window.clearTimeout(resizeTimer);
+      resizeObserver?.disconnect();
       stopGpsWatch();
       map.remove();
       mapRef.current = null;
@@ -142,7 +164,7 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
   }, []);
 
   useEffect(() => {
-    if (mapMode === 'leaflet') mapRef.current?.invalidateSize();
+    if (mapMode === 'leaflet') window.setTimeout(() => mapRef.current?.invalidateSize({ pan: false }), 100);
   }, [mapMode]);
 
   useEffect(() => {
@@ -371,7 +393,7 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
             <button type="button" onClick={() => setMapMode('leaflet')} className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold ${mapMode === 'leaflet' ? 'bg-[#6B4EFF] text-white' : 'text-[#5B507A]'}`}>Leaflet</button>
             <button type="button" onClick={() => setMapMode('google')} className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold ${mapMode === 'google' ? 'bg-[#6B4EFF] text-white' : 'text-[#5B507A]'}`}><MapIcon className="mr-1 inline h-3 w-3"/>Google Maps</button>
           </div>
-          <div ref={mapContainerRef} className={`w-full h-full min-h-[340px] z-0 ${mapMode === 'leaflet' ? 'block' : 'hidden'}`} />
+          <div ref={mapContainerRef} style={{ height: 340 }} className={`w-full min-h-[340px] z-0 ${mapMode === 'leaflet' ? 'block' : 'hidden'}`} />
           {mapMode === 'google' && <GoogleRouteMap route={route} layer={googleLayer} onLayerChange={setGoogleLayer} onUnavailable={() => setMapMode('leaflet')} height={340} />}
         </div>
 
