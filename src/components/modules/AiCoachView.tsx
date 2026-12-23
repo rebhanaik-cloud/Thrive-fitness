@@ -47,7 +47,7 @@ export const AiCoachView:React.FC<Props>=({state,onAddAiMessage,onToggleDataPerm
   const answer:AiChatMessage={id:`ai-a-${Date.now()}`,role:'assistant',content:reply,createdAt:new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})};onAddAiMessage(answer);setSending(false);
   if(autoSpeak||handsFree)speak(reply,finalTopic==='mental-health'||finalTopic==='crisis-safety'||finalTopic==='sleep-recovery'?'calm':tone);
   if(fallback)setError('Using the built-in topic-aware coach because the AI service is unavailable.'); 
- },[sending,topic,state,onAddAiMessage,autoSpeak,handsFree,tone]);
+ },[sending,topic,state,onAddAiMessage,autoSpeak,handsFree,tone,sessionStartIndex,voiceURI,voices]);
  const toggleMic=()=>{
   const Ctor=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Ctor){setError('Voice input is not supported in this browser. Try a current Chrome or Edge browser.');return;}
   if(listening){recognitionRef.current?.stop();setListening(false);return;}
