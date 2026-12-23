@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { browserLocalPersistence, browserSessionPersistence, createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, setPersistence, signInWithEmailAndPassword, signInWithPopup, signOut, updateProfile, User } from 'firebase/auth';
 import { MotionConfig } from 'framer-motion';
-import { Activity, ArrowRight, BookHeart, Flame, ShieldCheck, Sparkles } from 'lucide-react';
+import { Activity, ArrowRight, BookHeart, Eye, EyeOff, Flame, ShieldCheck, Sparkles } from 'lucide-react';
 import { auth, googleProvider, testConnection } from './lib/firebase';
 import {
   ActivityRecord,
@@ -69,6 +69,7 @@ function WelcomeAuthScreen({
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [busy, setBusy] = useState(false);
   const [localNotice, setLocalNotice] = useState('');
@@ -76,6 +77,14 @@ function WelcomeAuthScreen({
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setLocalNotice('');
+    if (mode === 'signup' && !displayName.trim()) {
+      setLocalNotice('Choose a username to create your account.');
+      return;
+    }
+    if (mode === 'signup' && displayName.trim().length < 3) {
+      setLocalNotice('Your username must be at least 3 characters.');
+      return;
+    }
     if (mode === 'signup' && password !== confirmPassword) {
       setLocalNotice('Your passwords do not match.');
       return;
@@ -153,19 +162,29 @@ function WelcomeAuthScreen({
 
           <form onSubmit={submit} className="mt-5 space-y-3">
             {mode === 'signup' && (
-              <label className="block text-xs font-semibold text-[#554A70]">Your name
-                <input required autoComplete="name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Enter your name" className="mt-1.5 w-full rounded-xl border border-[#E5DDF7] bg-white px-4 py-3 text-sm text-[#30234F] outline-none transition focus:border-[#9B82EF] focus:ring-4 focus:ring-[#6B4EFF]/10" />
+              <label className="block text-xs font-semibold text-[#554A70]">Username
+                <input required minLength={3} maxLength={30} autoComplete="nickname" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Choose a username" className="mt-1.5 w-full rounded-xl border border-[#E5DDF7] bg-white px-4 py-3 text-sm text-[#30234F] outline-none transition focus:border-[#9B82EF] focus:ring-4 focus:ring-[#6B4EFF]/10" />
               </label>
             )}
             <label className="block text-xs font-semibold text-[#554A70]">Email address
               <input required type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="mt-1.5 w-full rounded-xl border border-[#E5DDF7] bg-white px-4 py-3 text-sm text-[#30234F] outline-none transition focus:border-[#9B82EF] focus:ring-4 focus:ring-[#6B4EFF]/10" />
             </label>
             <label className="block text-xs font-semibold text-[#554A70]">Password
-              <input required type="password" minLength={6} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" className="mt-1.5 w-full rounded-xl border border-[#E5DDF7] bg-white px-4 py-3 text-sm text-[#30234F] outline-none transition focus:border-[#9B82EF] focus:ring-4 focus:ring-[#6B4EFF]/10" />
+              <div className="relative mt-1.5">
+                <input required type={showPassword ? 'text' : 'password'} minLength={6} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" className="w-full rounded-xl border border-[#E5DDF7] bg-white px-4 py-3 pr-12 text-sm text-[#30234F] outline-none transition focus:border-[#9B82EF] focus:ring-4 focus:ring-[#6B4EFF]/10" />
+                <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Hide password' : 'Show password'} className="absolute inset-y-0 right-3 flex items-center text-[#897BAE] hover:text-[#5138C8]">
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
             </label>
             {mode === 'signup' && (
               <label className="block text-xs font-semibold text-[#554A70]">Confirm password
-                <input required type="password" minLength={6} autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Enter password again" className="mt-1.5 w-full rounded-xl border border-[#E5DDF7] bg-white px-4 py-3 text-sm text-[#30234F] outline-none transition focus:border-[#9B82EF] focus:ring-4 focus:ring-[#6B4EFF]/10" />
+                <div className="relative mt-1.5">
+                  <input required type={showPassword ? 'text' : 'password'} minLength={6} autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Enter password again" className="w-full rounded-xl border border-[#E5DDF7] bg-white px-4 py-3 pr-12 text-sm text-[#30234F] outline-none transition focus:border-[#9B82EF] focus:ring-4 focus:ring-[#6B4EFF]/10" />
+                  <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Hide password' : 'Show password'} className="absolute inset-y-0 right-3 flex items-center text-[#897BAE] hover:text-[#5138C8]">
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </label>
             )}
             <div className="flex items-center justify-between gap-3 pt-1">
