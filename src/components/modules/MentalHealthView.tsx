@@ -61,8 +61,10 @@ export const MentalHealthView: React.FC<{ userId: string; onOpenCoach?: () => vo
     setJournalText('');
   };
   const phase = breathMode === 'box' ? ['Breathe in', 'Hold', 'Breathe out', 'Hold'] : ['Breathe in', 'Hold gently', 'Breathe out'];
-  const phaseDuration = breathMode === 'box' ? 4 : 4;
-  const phaseIndex = Math.floor(((60 - seconds) % (phaseDuration * phase.length)) / phaseDuration);
+  const phaseDurations = breathMode === 'box' ? [4, 4, 4, 4] : [4, 7, 8];
+  const cycleSeconds = phaseDurations.reduce((sum, value) => sum + value, 0);
+  let phaseElapsed = (60 - seconds) % cycleSeconds;
+  const phaseIndex = phaseDurations.findIndex(duration => { if (phaseElapsed < duration) return true; phaseElapsed -= duration; return false; });
 
   return <div className="space-y-5 pb-8">
     <header><div className="flex items-center gap-2 text-[#6B4EFF] text-xs font-bold uppercase tracking-widest"><Heart className="h-4 w-4"/> Mind matters</div><h1 className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#1E1638]">Mental Well-being</h1><p className="mt-1 text-sm text-[#6E648C]">A private space to check in, reset and build supportive habits. Your mood notes stay in this browser and are separated by account.</p></header>
