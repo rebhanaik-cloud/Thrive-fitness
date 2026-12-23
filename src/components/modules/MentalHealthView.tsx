@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Heart, Wind, BookHeart, Sparkles, ShieldCheck, MessageCircleHeart, CheckCircle2 } from 'lucide-react';
 
 type Mood = 'great' | 'good' | 'okay' | 'low' | 'overwhelmed';
-type MoodLog = { id: string; mood: Mood; note: string; date: string; energy: number };
+type MoodLog = { id: string; mood: Mood; note: string; date: string; energy: number; emotions: string[] };
 type Journal = { id: string; prompt: string; response: string; date: string };
 
 const moodOptions: { id: Mood; label: string; emoji: string; score: number }[] = [
@@ -12,6 +12,8 @@ const moodOptions: { id: Mood; label: string; emoji: string; score: number }[] =
   { id: 'low', label: 'Low', emoji: '😔', score: 2 },
   { id: 'overwhelmed', label: 'Overwhelmed', emoji: '😣', score: 1 },
 ];
+const emotionOptions = ['Calm','Grateful','Motivated','Focused','Anxious','Tired','Lonely','Frustrated','Hopeful'];
+const groundingSteps = ['Notice 5 things you can see','Notice 4 things you can physically feel','Notice 3 sounds you can hear','Notice 2 scents around you','Notice 1 taste or take one slow sip of water'];
 const careItems = [
   ['Sleep', 'Create a gentle wind-down routine and protect your sleep window.'],
   ['Mindfulness', 'Take a two-minute pause and notice your breathing.'],
@@ -32,6 +34,8 @@ export const MentalHealthView: React.FC<{ userId: string; onOpenCoach?: () => vo
   const [mood, setMood] = useState<Mood>('okay');
   const [energy, setEnergy] = useState(6);
   const [note, setNote] = useState('');
+  const [emotions, setEmotions] = useState<string[]>(['Calm']);
+  const [groundingDone, setGroundingDone] = useState<string[]>([]);
   const [journal, setJournal] = useState<Journal[]>(() => read(`${prefix}-journal`, []));
   const [journalText, setJournalText] = useState('');
   const [prompt, setPrompt] = useState('One small thing I am grateful for today');
@@ -52,7 +56,7 @@ export const MentalHealthView: React.FC<{ userId: string; onOpenCoach?: () => vo
 
   const average = useMemo(() => logs.length ? (logs.reduce((sum, x) => sum + (moodOptions.find(m => m.id === x.mood)?.score || 3), 0) / logs.length).toFixed(1) : '—', [logs]);
   const saveMood = () => {
-    setLogs(prev => [{ id: crypto.randomUUID?.() || String(Date.now()), mood, note: note.trim(), energy, date: new Date().toLocaleString() }, ...prev].slice(0, 60));
+    setLogs(prev => [{ id: crypto.randomUUID?.() || String(Date.now()), mood, note: note.trim(), energy, emotions, date: new Date().toLocaleString() }, ...prev].slice(0, 60));
     setNote(''); setSaved(true); window.setTimeout(() => setSaved(false), 2200);
   };
   const saveJournal = () => {
@@ -72,6 +76,7 @@ export const MentalHealthView: React.FC<{ userId: string; onOpenCoach?: () => vo
       <div className="thrive-card rounded-[24px] p-5 space-y-4">
         <div><h2 className="font-display text-lg font-semibold text-[#24194A]">How are you feeling today?</h2><p className="text-xs text-[#8A80A4]">There is no right or wrong answer.</p></div>
         <div className="grid grid-cols-5 gap-2">{moodOptions.map(item => <button key={item.id} onClick={() => setMood(item.id)} className={`rounded-2xl border p-3 text-center transition ${mood === item.id ? 'border-[#8B6CFF] bg-[#F1ECFF] ring-2 ring-[#8B6CFF]/15' : 'border-[#EEE8F8] bg-white hover:bg-[#FAF8FF]'}`}><span className="text-2xl">{item.emoji}</span><span className="mt-1 block text-[10px] font-semibold text-[#5B507A]">{item.label}</span></button>)}</div>
+        <div><p className="text-xs font-semibold text-[#5B507A]">What else are you feeling?</p><div className="mt-2 flex flex-wrap gap-2">{emotionOptions.map(item => <button type="button" key={item} onClick={() => setEmotions(prev => prev.includes(item) ? prev.filter(x => x !== item) : [...prev,item])} className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold ${emotions.includes(item) ? 'border-[#9B82EF] bg-[#F1ECFF] text-[#5B3DF5]' : 'border-[#EAE4FA] bg-white text-[#7C729B]'}`}>{item}</button>)}</div></div>
         <label className="block text-xs font-semibold text-[#5B507A]">Energy level · {energy}/10<input type="range" min="1" max="10" value={energy} onChange={e => setEnergy(Number(e.target.value))} className="mt-2 w-full accent-[#6B4EFF]"/></label>
         <label className="block text-xs font-semibold text-[#5B507A]">Anything you want to note? <textarea value={note} onChange={e => setNote(e.target.value)} rows={3} placeholder="What might be affecting your mood today?" className="mt-1.5 w-full rounded-xl border border-[#E5DDF7] bg-white p-3 text-sm outline-none focus:border-[#9B82EF]"/></label>
         <button onClick={saveMood} className="rounded-full bg-[#6B4EFF] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#583DDB]">Save check-in</button>{saved && <span className="ml-2 text-xs font-medium text-emerald-700">Saved ✓</span>}
@@ -83,7 +88,7 @@ export const MentalHealthView: React.FC<{ userId: string; onOpenCoach?: () => vo
       <div className="thrive-card rounded-[24px] p-5"><h2 className="font-display text-lg font-semibold text-[#24194A]"><BookHeart className="mr-2 inline h-5 w-5 text-[#8B6CFF]"/>Gratitude & reflection journal</h2><select value={prompt} onChange={e => setPrompt(e.target.value)} className="mt-4 w-full rounded-xl border border-[#E5DDF7] bg-white p-3 text-sm"><option>One small thing I am grateful for today</option><option>A small win I almost overlooked</option><option>Something difficult I handled today</option><option>What I would tell a friend feeling this way</option></select><textarea value={journalText} onChange={e => setJournalText(e.target.value)} rows={3} placeholder="Write a few thoughts…" className="mt-3 w-full rounded-xl border border-[#E5DDF7] p-3 text-sm outline-none focus:border-[#9B82EF]"/><button onClick={saveJournal} className="mt-3 rounded-full bg-[#6B4EFF] px-4 py-2 text-xs font-semibold text-white">Save reflection</button><div className="mt-4 space-y-2">{journal.slice(0,4).map(j => <article key={j.id} className="rounded-xl bg-[#F8F5FF] p-3"><p className="text-[10px] text-[#8A80A4]">{j.date} · {j.prompt}</p><p className="mt-1 whitespace-pre-wrap text-sm text-[#4B3B70]">{j.response}</p></article>)}</div></div>
       <div className="thrive-card rounded-[24px] p-5"><h2 className="font-display text-lg font-semibold text-[#24194A]"><CheckCircle2 className="mr-2 inline h-5 w-5 text-[#8B6CFF]"/>Self-care checklist</h2><p className="mt-1 text-xs text-[#8A80A4]">Choose one or two that feel realistic today.</p><div className="mt-4 space-y-2">{careItems.map(([name, description]) => <label key={name} className="flex cursor-pointer items-start gap-3 rounded-xl bg-[#F8F5FF] p-3"><input type="checkbox" checked={checked.includes(name)} onChange={e => setChecked(prev => e.target.checked ? [...prev,name] : prev.filter(x => x !== name))} className="mt-1 accent-[#6B4EFF]"/><span><span className="block text-sm font-semibold text-[#4B3B70]">{name}</span><span className="text-xs text-[#8A80A4]">{description}</span></span></label>)}</div></div>
     </section>
-    <section className="thrive-card rounded-[24px] p-5"><h2 className="font-display text-lg font-semibold text-[#24194A]">Mood history</h2>{logs.length === 0 ? <p className="mt-3 text-sm text-[#8A80A4]">Your saved check-ins will appear here.</p> : <div className="mt-3 space-y-2">{logs.slice(0,12).map(log => <div key={log.id} className="flex items-center justify-between gap-3 rounded-xl bg-[#F8F5FF] p-3"><div><span className="text-sm font-semibold text-[#4B3B70]">{moodOptions.find(x => x.id === log.mood)?.emoji} {moodOptions.find(x => x.id === log.mood)?.label}</span><p className="text-xs text-[#8A80A4]">{log.date} · Energy {log.energy}/10</p>{log.note && <p className="mt-1 text-xs text-[#5B507A]">{log.note}</p>}</div><button onClick={() => setLogs(prev => prev.filter(x => x.id !== log.id))} className="text-xs text-rose-600">Delete</button></div>)}</div>}</section>
+    <section className="thrive-card rounded-[24px] p-5"><h2 className="font-display text-lg font-semibold text-[#24194A]">Mood history</h2>{logs.length === 0 ? <p className="mt-3 text-sm text-[#8A80A4]">Your saved check-ins will appear here.</p> : <div className="mt-3 space-y-2">{logs.slice(0,12).map(log => <div key={log.id} className="flex items-center justify-between gap-3 rounded-xl bg-[#F8F5FF] p-3"><div><span className="text-sm font-semibold text-[#4B3B70]">{moodOptions.find(x => x.id === log.mood)?.emoji} {moodOptions.find(x => x.id === log.mood)?.label}</span><p className="text-xs text-[#8A80A4]">{log.date} · Energy {log.energy}/10 · {(log.emotions || []).join(', ')}</p>{log.note && <p className="mt-1 text-xs text-[#5B507A]">{log.note}</p>}</div><button onClick={() => setLogs(prev => prev.filter(x => x.id !== log.id))} className="text-xs text-rose-600">Delete</button></div>)}</div>}</section>
     <p className="text-[11px] leading-relaxed text-[#8A80A4]"><ShieldCheck className="mr-1 inline h-3.5 w-3.5"/>THRIVE is a self-reflection and wellness companion, not a medical service. If you feel unsafe or may harm yourself, contact local emergency services or a trusted person now.</p>
   </div>;
 };
