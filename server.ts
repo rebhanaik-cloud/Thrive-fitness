@@ -273,6 +273,9 @@ app.post('/api/ai/food-estimate', aiRateLimiter, async (req, res) => {
       system_instruction:
         'Estimate approximate meal macros conservatively as JSON. These are rough estimates, not clinical lab measurements.',
       input,
+      // Keep food estimates fast: this is a straightforward macro estimate,
+      // so use the model's lowest reasoning setting instead of default thinking.
+      generation_config: { thinking_level: 'low' },
       store: false,
       response_format: {
         type: 'text',
