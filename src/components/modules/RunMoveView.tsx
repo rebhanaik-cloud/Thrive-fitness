@@ -359,7 +359,12 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
       {/* Map + Live Metrics Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div className="lg:col-span-7 thrive-card rounded-[26px] overflow-hidden min-h-[340px] relative">
-          <div ref={mapContainerRef} className="w-full h-full min-h-[340px] z-0" />
+          <div className="absolute right-3 top-3 z-20 flex rounded-xl bg-white/95 p-1 shadow">
+            <button type="button" onClick={() => setMapMode('leaflet')} className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold ${mapMode === 'leaflet' ? 'bg-[#6B4EFF] text-white' : 'text-[#5B507A]'}`}>Leaflet</button>
+            <button type="button" onClick={() => setMapMode('google')} className={`rounded-lg px-3 py-1.5 text-[11px] font-semibold ${mapMode === 'google' ? 'bg-[#6B4EFF] text-white' : 'text-[#5B507A]'}`}><MapIcon className="mr-1 inline h-3 w-3"/>Google Maps</button>
+          </div>
+          <div ref={mapContainerRef} className={`w-full h-full min-h-[340px] z-0 ${mapMode === 'leaflet' ? 'block' : 'hidden'}`} />
+          {mapMode === 'google' && <GoogleRouteMap route={route} layer={googleLayer} onLayerChange={setGoogleLayer} height={340} />}
         </div>
 
         <div className="lg:col-span-5 thrive-card rounded-[26px] p-5 flex flex-col justify-between gap-5">
