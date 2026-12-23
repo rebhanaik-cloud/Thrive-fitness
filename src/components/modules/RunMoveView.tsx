@@ -103,22 +103,16 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
       zoomControl: true,
     });
 
-    // Do not use the public OSM volunteer tile servers: this app's requests
-    // are being blocked by their usage policy. Use CARTO tiles instead.
-    let usingFallbackTiles = false;
-    const primaryTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-      maxZoom: 20,
-    }).addTo(map);
-    primaryTiles.once('tileerror', () => {
-      if (usingFallbackTiles || !mapRef.current) return;
-      usingFallbackTiles = true;
-      map.removeLayer(primaryTiles);
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    // Use Esri's public World Street Map service. CARTO's raster endpoint
+    // displays an API-key-required watermark without an authorised key.
+    const streetTiles = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      {
         attribution: 'Tiles &copy; Esri',
         maxZoom: 19,
-      }).addTo(map);
-    });
+        crossOrigin: true,
+      },
+    ).addTo(map);
 
     const poly = L.polyline([], {
       color: '#6B4EFF',
