@@ -810,7 +810,7 @@ function ThriveShell() {
               <ProfileView
                 profile={state.profile}
                 isSignedIn={Boolean(authUser)}
-                onSignIn={handleSignIn}
+                onSignIn={() => handleGoogleSignIn(true)}
                 onSignOut={handleSignOut}
                 onSaveProfile={handleSaveProfile}
                 onResetDemo={() => setState(createInitialAppState())}
