@@ -301,7 +301,10 @@ function ThriveShell() {
         }
       } catch (err) {
         console.error('Could not load cloud profile:', err);
-        showNotice('Could not load your saved cloud data. Please refresh and try again.');
+        // Keep the authenticated student in setup instead of silently sending them to a demo dashboard.
+        // If Firestore rules or database selection block the save, the setup screen will show that failure.
+        setNeedsOnboarding(true);
+        showNotice('Your account is signed in, but THRIVE could not read its Firestore profile. Check the named database and published rules, then save your details again.');
         setAccountLoading(false);
       }
     });
