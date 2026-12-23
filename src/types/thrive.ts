@@ -5,7 +5,7 @@ export type NavModuleId =
   | 'nutrition'
   | 'academic-balance'
   | 'focus-study'
-  | 'ai-coach'
+  | 'mental-health'\n  | 'ai-coach'
   | 'challenges'
   | 'analytics'
   | 'period-tracker'
