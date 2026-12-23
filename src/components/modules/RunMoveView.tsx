@@ -11,6 +11,7 @@ import {
   Footprints,
   Bike,
   Activity,
+  Map as MapIcon,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -25,6 +26,7 @@ import {
   ActivityType,
 } from '../../types/thrive';
 import { DEFAULT_DEMO_ROUTE, getTodayDateKey } from '../../data/seedData';
+import { GoogleMapLayerType, GoogleRouteMap } from './GoogleRouteMap';
 
 interface RunMoveViewProps {
   activities: ActivityRecord[];
@@ -74,6 +76,8 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
   const [gpsError, setGpsError] = useState<string>('');
   const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
   const [savedToast, setSavedToast] = useState<string>('');
+  const [mapMode, setMapMode] = useState<'leaflet' | 'google'>('leaflet');
+  const [googleLayer, setGoogleLayer] = useState<GoogleMapLayerType>('roadmap');
 
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
