@@ -14,8 +14,8 @@ export const COACH_TOPIC_META: Record<CoachTopic,{label:string;bg:string;color:s
 export function detectCoachTopic(message:string, prior?:CoachTopic):{topic:CoachTopic}{
  const m=message.toLowerCase();
  if(/suicid|kill myself|end my life|self.harm|hurt myself|not safe|want to die/.test(m)) return {topic:'crisis-safety'};
- if(/anxious|anxiety|panic|overwhelm|sad|lonely|stress|cry|mood|mental|emotion/.test(m)) return {topic:'mental-health'};
  if(/exam|assignment|deadline|study|procrastinat|college|lecture|focus|productiv/.test(m)) return {topic:'academic-focus'};
+ if(/anxious|anxiety|panic|overwhelm|sad|lonely|stress|cry|mood|mental|emotion/.test(m)) return {topic:'mental-health'};
  if(/sleep|insomnia|tired|fatigue|rest|recover/.test(m)) return {topic:'sleep-recovery'};
  if(/pain|injur|sick|symptom|headache|fever/.test(m)) return {topic:'physical-health'};
  if(/food|eat|meal|calorie|protein|nutrition|water|diet/.test(m)) return {topic:'nutrition'};
