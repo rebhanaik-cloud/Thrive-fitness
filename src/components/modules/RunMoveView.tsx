@@ -103,20 +103,20 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
       zoomControl: true,
     });
 
-    // Use OSM first, then switch to Carto if the tile server is unreachable.
+    // Do not use the public OSM volunteer tile servers: this app's requests
+    // are being blocked by their usage policy. Use CARTO tiles instead.
     let usingFallbackTiles = false;
-    const primaryTiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 19,
-      crossOrigin: true,
+    const primaryTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+      maxZoom: 20,
     }).addTo(map);
     primaryTiles.once('tileerror', () => {
       if (usingFallbackTiles || !mapRef.current) return;
       usingFallbackTiles = true;
       map.removeLayer(primaryTiles);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-        maxZoom: 20,
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 19,
       }).addTo(map);
     });
 
