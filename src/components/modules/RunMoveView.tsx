@@ -68,7 +68,7 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
   onSaveActivity,
 }) => {
   const [activityType, setActivityType] = useState<ActivityType>('running');
-  const [trackingState, setTrackingState] = useState<'idle' | 'active' | 'paused'>('idle');
+  const [trackingState, setTrackingState] = useState<'idle' | 'starting' | 'active' | 'paused'>('idle');
   const [elapsedSec, setElapsedSec] = useState(0);
   const [distanceKm, setDistanceKm] = useState(0);
   const [route, setRoute] = useState<[number, number][]>([]);
@@ -102,8 +102,8 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
       zoom: 14,
       zoomControl: true,
     });
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Tiles &copy; Esri — Sources: Esri, HERE, Garmin, OpenStreetMap contributors, and the GIS user community',
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19,
       crossOrigin: true,
     }).addTo(map);
@@ -174,7 +174,7 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
     setSavedToast('');
 
     if (!navigator.geolocation) {
-      setGpsError('This browser does not support GPS location. Open THRIVE on a phone browser with location enabled.');
+      setGpsError('This browser does not support GPS. Open THRIVE in a phone browser with Location Services enabled.');
       setGpsStatus('GPS not supported');
       return;
     }
@@ -194,13 +194,16 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
       setGpsAccuracy(null);
     }
 
-    setGpsStatus('Requesting precise location permission…');
+    setTrackingState('starting');
+    setGpsStatus('Waiting for a GPS fix. Keep this screen open and allow precise location.');
     watchIdRef.current = navigator.geolocation.watchPosition(
       (position) => {
         const accuracy = position.coords.accuracy;
         setGpsAccuracy(Math.round(accuracy));
-        if (accuracy > 35) {
-          setGpsStatus(`GPS signal weak · accuracy ±${Math.round(accuracy)} m`);
+        // Phones often need several seconds to obtain a good fix. Accept usable
+        // outdoor fixes up to 60 m instead of silently discarding everything >35 m.
+        if (!Number.isFinite(accuracy) || accuracy > 60) {
+          setGpsStatus(`Searching for a better GPS signal · accuracy ±${Math.round(accuracy)} m`);
           return;
         }
 
@@ -214,10 +217,10 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
         if (previous) {
           const deltaKm = haversineKm(previous.point, nextPoint);
           const elapsedMs = Math.max(1, timestamp - previous.timestamp);
-          const speedMps = (deltaKm * 1000000) / elapsedMs;
-          const maxSpeed = activityType === 'cycling' ? 30 : 12;
-          // Reject GPS drift and impossible jumps; ignore tiny stationary jitter.
-          if (speedMps > maxSpeed || deltaKm < 0.003) return;
+          const speedMps = (deltaKm * 1_000_000) / elapsedMs;
+          const maxSpeed = activityType === 'cycling' ? 35 : activityType === 'running' ? 12 : 8;
+          // Ignore small GPS drift and impossible jumps, but retain normal walking steps.
+          if (deltaKm < 0.002 || speedMps > maxSpeed) return;
           setDistanceKm((current) => Number((current + deltaKm).toFixed(3)));
         } else {
           startMarkerRef.current?.setLatLng(nextPoint);
@@ -227,24 +230,25 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
         routeRef.current = [...routeRef.current, nextPoint];
         setRoute(routeRef.current);
         setTrackingState('active');
-        setGpsStatus(`Live GPS · accuracy ±${Math.round(accuracy)} m`);
+        setGpsStatus(`Tracking live · GPS accuracy ±${Math.round(accuracy)} m`);
       },
       (error) => {
+        if (error.code === 3) {
+          // A timeout can be transient while a phone is acquiring GPS; keep watch alive.
+          setGpsStatus('GPS is taking longer than expected · still searching for location');
+          return;
+        }
         const message =
           error.code === 1
-            ? 'Location permission was denied. Allow location access for this site in your browser settings.'
-            : error.code === 2
-              ? 'Your device cannot get a GPS fix. Move outdoors and check that Location Services are enabled.'
-              : 'GPS timed out. Keep the app open and try again in an area with a clearer sky.';
+            ? 'Location permission was denied. Allow precise location access for this site in your browser settings.'
+            : 'Your device could not get a location fix. Turn on Location Services, move outdoors and try again.';
         setGpsError(message);
         setGpsStatus('GPS unavailable');
         stopGpsWatch();
-        if (routeRef.current.length === 0) setTrackingState('idle');
+        setTrackingState(routeRef.current.length ? 'paused' : 'idle');
       },
-      { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 60000 },
     );
-    setTrackingState('active');
-    setGpsStatus('Waiting for GPS fix…');
   };
 
   const pauseTracking = () => {
@@ -426,10 +430,11 @@ export const RunMoveView: React.FC<RunMoveViewProps> = ({
                 <button
                   type="button"
                   onClick={startTracking}
-                  className="inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#6B4EFF] text-white text-sm font-semibold hover:bg-[#5A3EE8] cursor-pointer"
+                  disabled={trackingState === 'starting'}
+                  className="inline-flex items-center justify-center gap-2 py-3 rounded-full bg-[#6B4EFF] text-white text-sm font-semibold hover:bg-[#5A3EE8] cursor-pointer disabled:opacity-60"
                 >
                   <Play className="w-4 h-4" />
-                  {trackingState === 'paused' ? 'Resume GPS' : 'Start GPS'}
+                  {trackingState === 'paused' ? 'Resume GPS' : trackingState === 'starting' ? 'GPS starting…' : 'Start GPS'}
                 </button>
 
               </div>
